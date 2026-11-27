@@ -58,6 +58,7 @@ const CrmControl = lazy(() => import("@/components/admin/crm-control").then(m =>
 const PeopleWorkspace = lazy(() => import("@/components/admin/my-people-dashboard").then(m => ({ default: m.PeopleWorkspace })));
 const DriveCopyReview = lazy(() => import("@/components/files/drive-copy-review").then(m => ({ default: m.DriveCopyReview })));
 const PrototypeSubmissionsAdmin = lazy(() => import("@/components/prototype-submissions-admin").then(m => ({ default: m.PrototypeSubmissionsAdmin })));
+const ExamAdmin = lazy(() => import("@/components/admin/exam-admin").then(m => ({ default: m.ExamAdmin })));
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -91,7 +92,7 @@ export const Route = createFileRoute("/admin")({
 
 type Employee = { id: string; employee_id: string; full_name: string; photo_url: string | null; designation: string; department: string; status: string; valid_until: string | null; public_listing: boolean };
 
-type SectionKey = "letter-gard" | keyof typeof letterViews | "overview" | "applications" | "enquiries" | "education-support" | "young-innovators" | "prototypes" | "foundation" | "employees" | "profiles" | "education-staff" | "referrals" | "volunteers" | "my-investors" | "my-mentors" | "my-startups" | "my-jury" | "volunteer-opportunities" | "payment-links" | "programme-fees" | "hero-images" | "country-logos" | "reports" | "google" | "import" | "files" | "setup" | "account" | "departments" | "all-requests" | "integrations" | "incentives" | "approvals" | "global-settings" | "sign-in" | "history" | "audit" | "targets" | "salary" | "activity" | "ticket-ai" | "lead-ai" | "approvals-hub" | "permissions" | "recruitment" | "period-reports" | "users" | "view-as" | "automation" | "web-analytics" | "crm-control" | "programme-payments" | "payment-verification" | "revenue-monitor" | "daily-digest" | "sales-team" | "job-roles" | "salary-rules-log" | "w-profile" | "ia-jury-tags" | "ia-val-verify" | (typeof adminMentorItems)[number][0] | (typeof adminInvestmentItems)[number][0];
+type SectionKey = "letter-gard" | keyof typeof letterViews | "overview" | "applications" | "enquiries" | "education-support" | "exam" | "young-innovators" | "prototypes" | "foundation" | "employees" | "profiles" | "education-staff" | "referrals" | "volunteers" | "my-investors" | "my-mentors" | "my-startups" | "my-jury" | "volunteer-opportunities" | "payment-links" | "programme-fees" | "hero-images" | "country-logos" | "reports" | "google" | "import" | "files" | "setup" | "account" | "departments" | "all-requests" | "integrations" | "incentives" | "approvals" | "global-settings" | "sign-in" | "history" | "audit" | "targets" | "salary" | "activity" | "ticket-ai" | "lead-ai" | "approvals-hub" | "permissions" | "recruitment" | "period-reports" | "users" | "view-as" | "automation" | "web-analytics" | "crm-control" | "programme-payments" | "payment-verification" | "revenue-monitor" | "daily-digest" | "sales-team" | "job-roles" | "salary-rules-log" | "w-profile" | "ia-jury-tags" | "ia-val-verify" | (typeof adminMentorItems)[number][0] | (typeof adminInvestmentItems)[number][0];
 type Section = { key: SectionKey; label: string; icon: LucideIcon; description: string };
 const sectionGroups: { title: string; items: Section[] }[] = [
   { title: "Dashboard", items: [{ key: "overview", label: "Overview", icon: LayoutDashboard, description: "Shortcuts to every part of the admin workspace." }, { key: "daily-digest", label: "Evening summary", icon: Sunset, description: "Today's forms, money, sales targets, attendance and pending payouts in one place — share it on WhatsApp." }, { key: "approvals-hub", label: "Approvals Centre", icon: ClipboardList, description: "Everything waiting for a decision across all dashboards, in one place." }, { key: "period-reports", label: "Reports & analytics", icon: BarChart3, description: "Every department for any date range, with BDE/BDM targets rolled up by team." }, { key: "web-analytics", label: "Website analytics", icon: Globe2, description: "Visitors, where they came from, pages they explored, and website errors with reason and fix." }, { key: "permissions", label: "Permissions matrix", icon: ShieldCheck, description: "Which role can view or edit each module." }] },
@@ -174,6 +175,7 @@ sectionGroups.splice(1, 0, { title: "Letter Gard", items: [
   { key: "lg-analytics", label: "Letter analytics", icon: BarChart3, description: "Letters made, approved and revoked over time." },
 ] });
 sectionGroups.push({ title: "Mentor Management", items: adminMentorItems.map(([key, label]) => ({ key, label, icon: GraduationCap, description: label })) });
+sectionGroups.push({ title: "Exam", items: [{ key: "exam", label: "Exam", icon: GraduationCap, description: "Question bank, bulk question upload, and candidate exam attempts with proctoring proof." }] });
 sectionGroups.push({ title: "Investment Administration", items: [...adminInvestmentItems.map(([key, label]) => ({ key, label, icon: IndianRupee, description: label })), { key: "ia-jury-tags", label: "Valuation & Jury Tagging", icon: IndianRupee, description: "Tag categories and investor circulation approvals" }, { key: "ia-val-verify", label: "Valuation sheet verification", icon: IndianRupee, description: "Review and sign startup valuation sheets" }] });
 const allSections = sectionGroups.flatMap(g => g.items);
 
@@ -185,6 +187,7 @@ function SectionPanel({ section, email, demo }: { section: SectionKey; email: st
     case "lg-company": case "lg-signature": case "lg-desk": case "lg-outgoing": case "lg-received": case "lg-categories": case "lg-numbering": case "lg-signers": case "lg-access": case "lg-offers": case "lg-analytics": return <LetterGard view={letterViews[section]} />;
     case "enquiries": return <SubmissionsAdmin kind="enquiries" />;
     case "education-support": return <EducationSupportAdmin />;
+    case "exam": return <ExamAdmin />;
     case "young-innovators": return <YoungRegistrationsAdmin />;
     case "prototypes": return <PrototypeSubmissionsAdmin />;
     case "foundation": return <FoundationSubmissionsAdmin />;

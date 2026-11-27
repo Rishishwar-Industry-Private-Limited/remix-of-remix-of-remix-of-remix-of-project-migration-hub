@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, LifeBuoy, LoaderCircle, LogOut, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
+import { Award, CheckCircle2, Download, GraduationCap, LifeBuoy, LoaderCircle, Lock, LogOut, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,6 +69,59 @@ export function ApplicantPortal({ initialReference = "" }: { initialReference?: 
         : pay.state === "rejected" ? <p className="mt-3 text-sm text-soft">We could not match your payment. Please raise a support ticket with your payment screenshot.</p> : null}
     </section>
     <section aria-label="Application progress" className="rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-6"><TrackResultView result={result} /></section>
+    {result.exam && (
+      <section aria-labelledby="portal-exam" className="space-y-4 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-6">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="size-5" aria-hidden="true" /></span>
+          <div>
+            <h2 id="portal-exam" className="text-lg font-black uppercase">Online Examination & Results</h2>
+            <p className="text-xs text-muted-foreground">1 Mock Exam + 1 Final Exam · Camera & Microphone Proctored</p>
+          </div>
+        </div>
+
+        {!result.exam.paymentVerified ? (
+          <div className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+            <Lock className="mt-0.5 size-4 shrink-0" />
+            <p><strong>Payment Verification Required:</strong> Mock Exam aur Final Exam sirf unhi applicants ke liye khulta hai jinka Education Support fee payment verify ho chuka hai.</p>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(["mock", "final"] as const).map((mode) => {
+              const saved = mode === "mock" ? result.exam!.mockResult : result.exam!.finalResult;
+              const title = mode === "mock" ? "Mock Exam (1 Attempt)" : "Final Exam (1 Attempt)";
+              return (
+                <div key={mode} className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-black uppercase">{title}</h3>
+                      {saved ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-600"><CheckCircle2 className="size-3.5" /> Completed</span>
+                      ) : (
+                        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">Available</span>
+                      )}
+                    </div>
+                    {saved ? (
+                      <div className="space-y-1.5 pt-1 text-xs">
+                        <p className="flex items-center gap-1.5 text-base font-black text-foreground"><Award className="size-4 text-primary" /> Score: {saved.score} / {saved.total_questions * 2}</p>
+                        <p className="text-muted-foreground">Correct: <strong>{saved.correct_answers}</strong> · Wrong: <strong>{saved.wrong_answers}</strong> · Unanswered: <strong>{saved.unanswered_questions}</strong></p>
+                        {saved.auto_submitted && <p className="font-semibold text-destructive">Auto-submitted: {saved.submission_reason}</p>}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">50 questions · 35 min + 5 min grace · 6-key controls & live camera/mic proctoring.</p>
+                    )}
+                  </div>
+                  {!saved && (
+                    <Button asChild className="w-full rounded-full font-bold">
+                      <Link to="/exam" search={{ token: result.exam!.token, mode }}>Start {mode === "mock" ? "Mock Exam" : "Final Exam"}</Link>
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    )}
     <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-5 text-sm"><LifeBuoy className="size-5 text-primary" aria-hidden="true" /><span className="flex-1">Question about your application?</span><Button asChild variant="outline"><Link to="/help" hash="support-ticket">Raise a support ticket</Link></Button></section>
   </div>;
 }

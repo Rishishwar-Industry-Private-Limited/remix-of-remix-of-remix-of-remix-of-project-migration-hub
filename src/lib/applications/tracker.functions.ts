@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { applicantReceipt, phoneMatches, scholarshipPayment, summarisePayments, trackerInputSchema, trackerProgress, type ApplicantReceipt, type PaymentRow, type PaymentSummary, type TrackerStep } from "./tracker";
 import { pitchRounds, pitchStatus, roundResult, type PitchScore } from "@/lib/ventures/pitch";
+import { createExamToken, type SavedExamSummary } from "@/lib/exam/exam.functions";
 
 export type TrackResult = {
   reference: string; programme: string; firstName: string; submittedOn: string;
@@ -11,6 +12,13 @@ export type TrackResult = {
   /** Applicant portal: fee status and, once verified, the receipt details (shown only after reference + mobile match). */
   payment: PaymentSummary;
   receipt: ApplicantReceipt | null;
+  /** Education Support applicants: exam portal access (payment-verified only) & saved Mock/Final results. */
+  exam?: {
+    token: string;
+    paymentVerified: boolean;
+    mockResult: SavedExamSummary | null;
+    finalResult: SavedExamSummary | null;
+  };
 };
 const NOT_FOUND = "We couldn't find an application with this reference number and mobile number. Check both and try again.";
 const first = (n: string | null | undefined) => String(n ?? "").trim().split(/\s+/)[0] ?? "";
@@ -69,12 +77,40 @@ export const trackApplication = createServerFn({ method: "POST" })
         steps: trackerProgress({ paymentNeeded: paid, paid: p?.paid ?? false, paymentSent: p?.sent ?? false, shortlisted, rejected }) };
     }
 
-    const { data: edu } = await db.from("education_support_registrations").select("ack_number, registration_id, student_name, mobile, whatsapp, guardian_mobile, payment_status, payment_reference, payment_bank_reference, payment_reference_at, registration_fee, status, created_at").or(`ack_number.eq.${ref},registration_id.eq.${ref}`).limit(1).maybeSingle();
+    const { data: edu } = await db.from("education_support_registrations").select("id, ack_number, registration_id, student_name, mobile, whatsapp, guardian_mobile, payment_status, payment_reference, payment_bank_reference, payment_reference_at, registration_fee, status, created_at").or(`ack_number.eq.${ref},registration_id.eq.${ref}`).limit(1).maybeSingle();
     if (edu) {
       if (![edu.mobile, edu.whatsapp, edu.guardian_mobile].some(m => phoneMatches(m, data.phone))) throw new Error(NOT_FOUND);
       const eduRef = edu.ack_number ?? edu.registration_id ?? ref; const eduPay = scholarshipPayment(edu.payment_status, edu.registration_fee);
+      const examToken = await createExamToken(edu.id);
+      const { data: examRows } = await db
+        .from("practice_exam_results")
+        .select("id, exam_mode, score, total_questions, correct_answers, wrong_answers, unanswered_questions, penalty_marks, elapsed_seconds, auto_submitted, submission_reason, created_at, topic_stats")
+        .eq("candidate_id", edu.id)
+        .order("created_at", { ascending: false });
+      const toSummary = (r: NonNullable<typeof examRows>[number]): SavedExamSummary => ({
+        id: r.id,
+        exam_mode: r.exam_mode === "final" ? "final" : "mock",
+        score: Number(r.score),
+        total_questions: r.total_questions,
+        correct_answers: r.correct_answers,
+        wrong_answers: r.wrong_answers,
+        unanswered_questions: r.unanswered_questions,
+        penalty_marks: Number(r.penalty_marks),
+        elapsed_seconds: r.elapsed_seconds,
+        auto_submitted: r.auto_submitted,
+        submission_reason: r.submission_reason,
+        created_at: r.created_at,
+        topic_stats: Array.isArray(r.topic_stats) ? (r.topic_stats as SavedExamSummary["topic_stats"]) : [],
+      });
+      const summaries = (examRows ?? []).map(toSummary);
       return { reference: eduRef, programme: "Education Support (Scholarship)", firstName: first(edu.student_name), submittedOn: edu.created_at, jury: [],
         payment: eduPay, receipt: applicantReceipt({ reference: eduRef, programme: "Education Support (Scholarship)", name: edu.student_name, payment: eduPay, transactionId: edu.payment_reference, utr: edu.payment_bank_reference, paidOn: edu.payment_reference_at ?? edu.created_at }),
+        exam: {
+          token: examToken,
+          paymentVerified: edu.payment_status === "paid",
+          mockResult: summaries.find((s) => s.exam_mode === "mock") ?? null,
+          finalResult: summaries.find((s) => s.exam_mode === "final") ?? null,
+        },
         steps: trackerProgress({ paymentNeeded: true, paid: edu.payment_status === "paid", paymentSent: edu.payment_status === "reference_submitted", shortlisted: ["selected", "eligible"].includes(edu.status), rejected: ["not_eligible", "not_selected"].includes(edu.status) }) };
     }
     throw new Error(NOT_FOUND);

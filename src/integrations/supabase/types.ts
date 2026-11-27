@@ -2535,6 +2535,63 @@ export type Database = {
         }
         Relationships: []
       }
+      exam_question_bank: {
+        Row: {
+          category: string
+          correct_option: number
+          created_at: string
+          id: string
+          level: string
+          options_en: Json
+          options_hi: Json
+          question_code: string
+          question_en: string
+          question_hi: string
+          rationale: string
+          review_status: string
+          source: string
+          subject: string
+          topic: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          correct_option: number
+          created_at?: string
+          id?: string
+          level?: string
+          options_en: Json
+          options_hi: Json
+          question_code: string
+          question_en: string
+          question_hi: string
+          rationale?: string
+          review_status?: string
+          source?: string
+          subject: string
+          topic: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          correct_option?: number
+          created_at?: string
+          id?: string
+          level?: string
+          options_en?: Json
+          options_hi?: Json
+          question_code?: string
+          question_en?: string
+          question_hi?: string
+          rationale?: string
+          review_status?: string
+          source?: string
+          subject?: string
+          topic?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       fin_accounts: {
         Row: {
           account_last4: string
@@ -7901,6 +7958,86 @@ export type Database = {
             columns: ["policy_id"]
             isOneToOne: false
             referencedRelation: "company_policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      practice_exam_results: {
+        Row: {
+          answers: Json
+          attempt_id: string
+          auto_submitted: boolean
+          candidate_id: string
+          correct_answers: number
+          created_at: string
+          elapsed_seconds: number
+          exam_mode: string
+          id: string
+          paper_code: string
+          penalty_marks: number
+          primary_language: string
+          proctoring_evidence: Json
+          registration_reference: string | null
+          score: number
+          secondary_language: string
+          submission_reason: string
+          topic_stats: Json
+          total_questions: number
+          unanswered_questions: number
+          wrong_answers: number
+        }
+        Insert: {
+          answers?: Json
+          attempt_id: string
+          auto_submitted?: boolean
+          candidate_id: string
+          correct_answers: number
+          created_at?: string
+          elapsed_seconds: number
+          exam_mode?: string
+          id?: string
+          paper_code?: string
+          penalty_marks?: number
+          primary_language: string
+          proctoring_evidence?: Json
+          registration_reference?: string | null
+          score: number
+          secondary_language: string
+          submission_reason?: string
+          topic_stats?: Json
+          total_questions: number
+          unanswered_questions: number
+          wrong_answers: number
+        }
+        Update: {
+          answers?: Json
+          attempt_id?: string
+          auto_submitted?: boolean
+          candidate_id?: string
+          correct_answers?: number
+          created_at?: string
+          elapsed_seconds?: number
+          exam_mode?: string
+          id?: string
+          paper_code?: string
+          penalty_marks?: number
+          primary_language?: string
+          proctoring_evidence?: Json
+          registration_reference?: string | null
+          score?: number
+          secondary_language?: string
+          submission_reason?: string
+          topic_stats?: Json
+          total_questions?: number
+          unanswered_questions?: number
+          wrong_answers?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_exam_results_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "education_support_registrations"
             referencedColumns: ["id"]
           },
         ]

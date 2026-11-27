@@ -25,6 +25,7 @@ import { Route as EducationRefundsRouteImport } from './routes/education-refunds
 import { Route as EducationSupportRouteImport } from './routes/education-support'
 import { Route as EducationSyllabusRouteImport } from './routes/education-syllabus'
 import { Route as EducationTermsRouteImport } from './routes/education-terms'
+import { Route as ExamRouteImport } from './routes/exam'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as FoundationRouteImport } from './routes/foundation'
 import { Route as FundingProgrammeRouteImport } from './routes/funding-programme'
@@ -183,6 +184,11 @@ const EducationSyllabusRoute = EducationSyllabusRouteImport.update({
 const EducationTermsRoute = EducationTermsRouteImport.update({
   id: '/education-terms',
   path: '/education-terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamRoute = ExamRouteImport.update({
+  id: '/exam',
+  path: '/exam',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FinanceRoute = FinanceRouteImport.update({
@@ -615,6 +621,7 @@ export interface FileRoutesByFullPath {
   '/education-support': typeof EducationSupportRoute
   '/education-syllabus': typeof EducationSyllabusRoute
   '/education-terms': typeof EducationTermsRoute
+  '/exam': typeof ExamRoute
   '/finance': typeof FinanceRoute
   '/foundation': typeof FoundationRoute
   '/funding-programme': typeof FundingProgrammeRoute
@@ -712,6 +719,7 @@ export interface FileRoutesByTo {
   '/education-support': typeof EducationSupportRoute
   '/education-syllabus': typeof EducationSyllabusRoute
   '/education-terms': typeof EducationTermsRoute
+  '/exam': typeof ExamRoute
   '/finance': typeof FinanceRoute
   '/foundation': typeof FoundationRoute
   '/funding-programme': typeof FundingProgrammeRoute
@@ -810,6 +818,7 @@ export interface FileRoutesById {
   '/education-support': typeof EducationSupportRoute
   '/education-syllabus': typeof EducationSyllabusRoute
   '/education-terms': typeof EducationTermsRoute
+  '/exam': typeof ExamRoute
   '/finance': typeof FinanceRoute
   '/foundation': typeof FoundationRoute
   '/funding-programme': typeof FundingProgrammeRoute
@@ -909,6 +918,7 @@ export interface FileRouteTypes {
     | '/education-support'
     | '/education-syllabus'
     | '/education-terms'
+    | '/exam'
     | '/finance'
     | '/foundation'
     | '/funding-programme'
@@ -1006,6 +1016,7 @@ export interface FileRouteTypes {
     | '/education-support'
     | '/education-syllabus'
     | '/education-terms'
+    | '/exam'
     | '/finance'
     | '/foundation'
     | '/funding-programme'
@@ -1103,6 +1114,7 @@ export interface FileRouteTypes {
     | '/education-support'
     | '/education-syllabus'
     | '/education-terms'
+    | '/exam'
     | '/finance'
     | '/foundation'
     | '/funding-programme'
@@ -1201,6 +1213,7 @@ export interface RootRouteChildren {
   EducationSupportRoute: typeof EducationSupportRoute
   EducationSyllabusRoute: typeof EducationSyllabusRoute
   EducationTermsRoute: typeof EducationTermsRoute
+  ExamRoute: typeof ExamRoute
   FinanceRoute: typeof FinanceRoute
   FoundationRoute: typeof FoundationRoute
   FundingProgrammeRoute: typeof FundingProgrammeRoute
@@ -1394,6 +1407,13 @@ declare module '@tanstack/react-router' {
       path: '/education-terms'
       fullPath: '/education-terms'
       preLoaderRoute: typeof EducationTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exam': {
+      id: '/exam'
+      path: '/exam'
+      fullPath: '/exam'
+      preLoaderRoute: typeof ExamRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/finance': {
@@ -1969,6 +1989,7 @@ const rootRouteChildren: RootRouteChildren = {
   EducationSupportRoute: EducationSupportRoute,
   EducationSyllabusRoute: EducationSyllabusRoute,
   EducationTermsRoute: EducationTermsRoute,
+  ExamRoute: ExamRoute,
   FinanceRoute: FinanceRoute,
   FoundationRoute: FoundationRoute,
   FundingProgrammeRoute: FundingProgrammeRoute,

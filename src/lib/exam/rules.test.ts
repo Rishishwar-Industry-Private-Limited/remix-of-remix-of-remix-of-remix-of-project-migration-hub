@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import {
+  calculateScore, EXAM_RULES, examKeyAction, keyViolationOutcome,
+  paperBlueprint, parseBulkQuestions, penalisedDeadline, proctorViolationOutcome,
+} from "./rules";
+
+describe("exam rules", () => {
+  it("sums the paper blueprint to 50 questions", () => {
+    expect(paperBlueprint.reduce((sum, b) => sum + b.count, 0)).toBe(EXAM_RULES.questions);
+  });
+
+  it("scores +2 for correct, -1.5 for wrong, and 0 for unanswered", () => {
+    const res = calculateScore(30, 10, 50, 0);
+    expect(res.score).toBe(45);
+    expect(res.unanswered).toBe(10);
+  });
+
+  it("enforces 6 allowed keys and 3-strike auto-submit for disallowed keys", () => {
+    expect(examKeyAction("ArrowUp")).toBe("option-up");
+    expect(examKeyAction("Enter")).toBe("save");
+    expect(examKeyAction(" ")).toBe("submit");
+    expect(examKeyAction("a")).toBe("blocked");
+    expect(keyViolationOutcome(0)).toEqual({ count: 1, action: "warn1" });
+    expect(keyViolationOutcome(1)).toEqual({ count: 2, action: "warn2" });
+    expect(keyViolationOutcome(2)).toEqual({ count: 3, action: "submit" });
+  });
+
+  it("enforces 1st warning + 5-min penalty and 2nd direct auto-submit for face/sound interruptions", () => {
+    expect(proctorViolationOutcome(0)).toEqual({ count: 1, action: "warn-penalty" });
+    expect(proctorViolationOutcome(1)).toEqual({ count: 2, action: "submit" });
+    expect(penalisedDeadline(1000_000)).toBe(1000_000 - 5 * 60 * 1000);
+  });
+
+  it("parses valid CSV and rejects invalid blueprint topics in bulk upload", () => {
+    const csv = `topic,subject,question_en,question_hi,opt1,opt2,opt3,opt4,correct_option
+gk,GK,"Capital of India?","भारत की राजधानी?","Mumbai","New Delhi","Pune","Goa",1`;
+    const ok = parseBulkQuestions(csv);
+    expect(ok.errors).toEqual([]);
+    expect(ok.items).toHaveLength(1);
+    expect(ok.items[0]?.correct_option).toBe(1);
+
+    const bad = parseBulkQuestions(`topic,subject,question_en,opt1,opt2,opt3,opt4,correct_option\ninvalid-topic,GK,"Q","A","B","C","D",0`);
+    expect(bad.errors.length).toBeGreaterThan(0);
+  });
+});

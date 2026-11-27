@@ -57,6 +57,13 @@
       "when": 1795801284284,
       "tag": "0007_letter_gard_details_settings_and_perf",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795803729604,
+      "tag": "0008_create_exam_system_tables",
+      "breakpoints": true
     }
   ]
 }
