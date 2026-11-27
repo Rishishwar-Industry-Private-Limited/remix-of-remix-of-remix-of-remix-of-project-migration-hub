@@ -16,5 +16,5 @@ export const getPublicDeliverySlip = createServerFn({ method: "POST" })
     if (l.deleted_at || l.status === "revoked") return null;
     const details = row.data as unknown as LogisticsData;
     // Internal remarks and proof references stay staff-only, even with a recipient link.
-    return { receipt_number: row.receipt_number || "", direction: row.direction === "incoming" ? "incoming" : "outgoing", title: l.title, party: l.party, external_reference: l.external_reference, letter_number: l.letter_number, reference_number: l.reference_number, data: { ...details, notes: "", proof: "" }, actor_name: row.actor_name, created_at: row.created_at };
+    return { receipt_number: row.receipt_number || "", receipt_token: data.token, direction: row.direction === "incoming" ? "incoming" : "outgoing", title: l.title, party: l.party, external_reference: l.external_reference, letter_number: l.letter_number, reference_number: l.reference_number, data: { ...details, notes: "", proof: "" }, actor_name: row.actor_name, created_at: row.created_at };
   });

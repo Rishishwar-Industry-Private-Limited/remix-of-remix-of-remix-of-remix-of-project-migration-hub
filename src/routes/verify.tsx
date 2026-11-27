@@ -8,10 +8,13 @@ import { verificationKind, verificationKinds, type VerificationKind } from "@/li
 
 export const Route = createFileRoute("/verify")({
   staticData: { sitemap: true },
-  validateSearch: (s: Record<string, unknown>): { kind?: string; id?: string; token?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { kind?: string; id?: string; token?: string; letter?: string; reference?: string; date?: string } => ({
     kind: typeof s['kind'] === 'string' ? s['kind'] : 'employee',
     id: typeof s['id'] === 'string' ? s['id'].slice(0, 40) : '',
     token: typeof s['token'] === 'string' && /^[a-f0-9]{24,64}$/i.test(s['token']) ? s['token'] : '',
+    letter: typeof s['letter'] === 'string' ? s['letter'].slice(0, 100) : '',
+    reference: typeof s['reference'] === 'string' ? s['reference'].slice(0, 100) : '',
+    date: typeof s['date'] === 'string' ? s['date'].slice(0, 20) : '',
   }),
   head: () => ({ meta: [{ title: "Verify People & Letters | RILOYD" }, { name: "description", content: "Verify RILOYD employees, volunteers and issued letters without signing in." }, { property: "og:title", content: "Verify People & Letters | RILOYD" }, { property: "og:description", content: "Official checks for RILOYD people and issued letters." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }], links: [{ rel: "canonical", href: "/verify" }] }),
   component: VerifyPage,
@@ -39,7 +42,7 @@ function VerifyPage() {
       <div className="mt-6" key={kind}>
         {kind === 'employee' && <EmployeeVerify initialId={search.kind === 'employee' ? search.id ?? '' : ''} />}
         {kind === 'volunteer' && <VolunteerVerify initialId={search.kind === 'volunteer' ? search.id ?? '' : ''} />}
-        {kind === 'letter' && <div className="rounded-xl border border-border bg-card px-5 text-card-foreground sm:px-7"><PublicLetterVerify /></div>}
+        {kind === 'letter' && <div className="rounded-xl border border-border bg-card px-5 text-card-foreground sm:px-7"><PublicLetterVerify initialLetter={search.letter ?? ''} initialReference={search.reference ?? ''} initialDate={search.date ?? ''} /></div>}
       </div>
     </div>
   </main>;

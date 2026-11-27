@@ -7,7 +7,15 @@ import { Label } from "@/components/ui/label";
 import { verifyPublicAffiliation, verifyPublicLetter } from "@/lib/letter-gard/verify.functions";
 import { peopleGroups, type PersonGroup } from "@/lib/people-config";
 import { verifyVolunteerCard, type VolunteerCardCheck } from "@/lib/volunteers/card.functions";
-export function PublicLetterVerify() {
+export function PublicLetterVerify({
+  initialLetter = "",
+  initialReference = "",
+  initialDate = "",
+}: {
+  initialLetter?: string;
+  initialReference?: string;
+  initialDate?: string;
+} = {}) {
   const verify = useServerFn(verifyPublicLetter);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<
@@ -15,6 +23,18 @@ export function PublicLetterVerify() {
   >();
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
+  useEffect(() => {
+    if (!initialLetter || !initialReference || !initialDate) return;
+    let alive = true;
+    setBusy(true);
+    setError("");
+    setResult(undefined);
+    void verify({ data: { letter: initialLetter, reference: initialReference, date: initialDate } })
+      .then((res) => { if (alive) setResult(res); })
+      .catch((e) => { if (alive) setError(e instanceof Error ? e.message : "Verification unavailable"); })
+      .finally(() => { if (alive) setBusy(false); });
+    return () => { alive = false; };
+  }, [initialLetter, initialReference, initialDate, verify]);
   const download = async () => { if (!result?.document) return; setDownloading(true); try { const { savedLetterPdf, downloadLetterBlob } = await import("@/lib/letter-gard/pdf-browser"); downloadLetterBlob(await savedLetterPdf(JSON.parse(result.document) as import("@/lib/letter-gard/rules").LetterRecord), result.letter_number); } catch { setError("PDF could not be prepared. Please try again."); } finally { setDownloading(false); } };
   return (
     <section id="letters" className="scroll-mt-24 border-t border-border py-8">
@@ -46,14 +66,14 @@ export function PublicLetterVerify() {
       >
         {(
           [
-            ["letter", "Letter number", "text"],
-            ["reference", "Reference number", "text"],
-            ["date", "Issue date", "date"],
+            ["letter", "Letter number", "text", initialLetter],
+            ["reference", "Reference number", "text", initialReference],
+            ["date", "Issue date", "date", initialDate],
           ] as const
-        ).map(([n, label, type]) => (
+        ).map(([n, label, type, initial]) => (
           <div key={n} className="grid gap-1.5">
             <Label htmlFor={`pv-${n}`}>{label}</Label>
-            <Input id={`pv-${n}`} name={n} type={type} required maxLength={100} />
+            <Input id={`pv-${n}`} name={n} type={type} defaultValue={initial} required maxLength={100} />
           </div>
         ))}
         <Button className="justify-self-start" disabled={busy}>

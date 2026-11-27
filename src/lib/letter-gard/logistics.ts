@@ -29,4 +29,4 @@ export const logisticsSchema = z.object({
 });
 export type LogisticsData = z.infer<typeof logisticsSchema>;
 export type LogisticsRecord = { id: string; letter_id: string; direction: "incoming" | "outgoing"; data: LogisticsData; actor_name: string; created_at: string; receipt_token: string | null; receipt_number: string | null };
-export type DeliverySlip = { receipt_number: string; direction: "incoming" | "outgoing"; title: string; party: string; external_reference: string; letter_number: string | null; reference_number: string | null; data: LogisticsData; actor_name: string; created_at: string };
+export type DeliverySlip = { receipt_number: string; receipt_token?: string | null; direction: "incoming" | "outgoing"; title: string; party: string; external_reference: string; letter_number: string | null; reference_number: string | null; data: LogisticsData; actor_name: string; created_at: string };
