@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Database history
+- Migrations 0005–0006 loaded the full RILOYD schema (from `database/lovable-cloud-fresh-setup.sql` plus the 26–27 Nov Letter Gard updates and rebuilt missing modules) via one-time staged objects that no longer exist; they are not replayable. Why: the 2 MB schema could not be submitted inline. Rebuild a fresh database from `database/` SQL files, not by replaying drizzle history.
+- Migrations 0000–0004 are intentionally commented out; their SQL was re-applied after the schema in 0005. Why: they depend on tables the schema creates.

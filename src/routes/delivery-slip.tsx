@@ -8,6 +8,8 @@ import { getPublicDeliverySlip } from "@/lib/letter-gard/slip.functions";
 import type { DeliverySlip } from "@/lib/letter-gard/logistics";
 
 export const Route = createFileRoute("/delivery-slip")({
+  // Token-specific private slips; not a page for search engines.
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { token: string } => ({
     token: typeof s["token"] === "string" && /^[a-f0-9]{64}$/i.test(s["token"]) ? s["token"].toLowerCase() : "",
   }),

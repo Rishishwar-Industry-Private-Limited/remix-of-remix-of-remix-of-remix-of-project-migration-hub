@@ -36,6 +36,27 @@
       "when": 1795769572240,
       "tag": "0004_atomic_letter_receiving",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795800860107,
+      "tag": "0005_apply_full_riloyd_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795801113617,
+      "tag": "0006_restore_newer_letter_gard_and_missing_modules",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795801284284,
+      "tag": "0007_letter_gard_details_settings_and_perf",
+      "breakpoints": true
     }
   ]
 }

@@ -100,5 +100,8 @@
       "status": "blocked",
       "next_action": "Build currently reports missing generated database types because the 2.1 MB schema could not be applied inline; verify build and preview once schema is applied"
     }
+  ],
+  "notes": [
+    "2026-11-27: Full schema applied (229 tables, ~480 functions) plus 26-27 Nov Letter Gard updates and rebuilt missing modules; generated types match original types.ts; typecheck clean. Records/users not imported (no export provided); seed.sql not applied."
   ]
 }
