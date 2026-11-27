@@ -17,6 +17,7 @@ import { Route as CandidatePortalRouteImport } from './routes/candidate-portal'
 import { Route as ClientPortalRouteImport } from './routes/client-portal'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CrmRouteImport } from './routes/crm'
+import { Route as DeliverySlipRouteImport } from './routes/delivery-slip'
 import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as EducationGrievanceRouteImport } from './routes/education-grievance'
 import { Route as EducationPrivacyRouteImport } from './routes/education-privacy'
@@ -142,6 +143,11 @@ const ContactRoute = ContactRouteImport.update({
 const CrmRoute = CrmRouteImport.update({
   id: '/crm',
   path: '/crm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeliverySlipRoute = DeliverySlipRouteImport.update({
+  id: '/delivery-slip',
+  path: '/delivery-slip',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DownloadsRoute = DownloadsRouteImport.update({
@@ -601,6 +607,7 @@ export interface FileRoutesByFullPath {
   '/client-portal': typeof ClientPortalRoute
   '/contact': typeof ContactRoute
   '/crm': typeof CrmRoute
+  '/delivery-slip': typeof DeliverySlipRoute
   '/downloads': typeof DownloadsRoute
   '/education-grievance': typeof EducationGrievanceRoute
   '/education-privacy': typeof EducationPrivacyRoute
@@ -697,6 +704,7 @@ export interface FileRoutesByTo {
   '/client-portal': typeof ClientPortalRoute
   '/contact': typeof ContactRoute
   '/crm': typeof CrmRoute
+  '/delivery-slip': typeof DeliverySlipRoute
   '/downloads': typeof DownloadsRoute
   '/education-grievance': typeof EducationGrievanceRoute
   '/education-privacy': typeof EducationPrivacyRoute
@@ -794,6 +802,7 @@ export interface FileRoutesById {
   '/client-portal': typeof ClientPortalRoute
   '/contact': typeof ContactRoute
   '/crm': typeof CrmRoute
+  '/delivery-slip': typeof DeliverySlipRoute
   '/downloads': typeof DownloadsRoute
   '/education-grievance': typeof EducationGrievanceRoute
   '/education-privacy': typeof EducationPrivacyRoute
@@ -892,6 +901,7 @@ export interface FileRouteTypes {
     | '/client-portal'
     | '/contact'
     | '/crm'
+    | '/delivery-slip'
     | '/downloads'
     | '/education-grievance'
     | '/education-privacy'
@@ -988,6 +998,7 @@ export interface FileRouteTypes {
     | '/client-portal'
     | '/contact'
     | '/crm'
+    | '/delivery-slip'
     | '/downloads'
     | '/education-grievance'
     | '/education-privacy'
@@ -1084,6 +1095,7 @@ export interface FileRouteTypes {
     | '/client-portal'
     | '/contact'
     | '/crm'
+    | '/delivery-slip'
     | '/downloads'
     | '/education-grievance'
     | '/education-privacy'
@@ -1181,6 +1193,7 @@ export interface RootRouteChildren {
   ClientPortalRoute: typeof ClientPortalRoute
   ContactRoute: typeof ContactRoute
   CrmRoute: typeof CrmRoute
+  DeliverySlipRoute: typeof DeliverySlipRoute
   DownloadsRoute: typeof DownloadsRoute
   EducationGrievanceRoute: typeof EducationGrievanceRoute
   EducationPrivacyRoute: typeof EducationPrivacyRoute
@@ -1325,6 +1338,13 @@ declare module '@tanstack/react-router' {
       path: '/crm'
       fullPath: '/crm'
       preLoaderRoute: typeof CrmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delivery-slip': {
+      id: '/delivery-slip'
+      path: '/delivery-slip'
+      fullPath: '/delivery-slip'
+      preLoaderRoute: typeof DeliverySlipRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/downloads': {
@@ -1941,6 +1961,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClientPortalRoute: ClientPortalRoute,
   ContactRoute: ContactRoute,
   CrmRoute: CrmRoute,
+  DeliverySlipRoute: DeliverySlipRoute,
   DownloadsRoute: DownloadsRoute,
   EducationGrievanceRoute: EducationGrievanceRoute,
   EducationPrivacyRoute: EducationPrivacyRoute,
