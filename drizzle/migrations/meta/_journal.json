@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795768543640,
+      "tag": "0000_letter_series_fy_numbering",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795768696896,
+      "tag": "0001_letter_rcv_prefix",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795769500179,
+      "tag": "0002_letter_receiving_delivery_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795769547705,
+      "tag": "0003_dispatch_slip_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795769572240,
+      "tag": "0004_atomic_letter_receiving",
+      "breakpoints": true
+    }
+  ]
+}

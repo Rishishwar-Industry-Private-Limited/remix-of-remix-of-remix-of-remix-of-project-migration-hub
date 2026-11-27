@@ -1,10 +1,3 @@
-/*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
- */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -13,10 +6,6 @@
 
 /*
  * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
  *
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
@@ -30,6 +19,7 @@
  */
 
 @theme inline {
+  --font-sans: "Montserrat", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -38,6 +28,7 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
+  --color-footer: var(--footer);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -70,29 +61,61 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-soft: var(--soft);
+  --color-surface: var(--surface);
+  --color-challenge-gold: var(--challenge-gold);
+  --color-foundation-green: var(--foundation-green);
+  --color-foundation-maroon: var(--foundation-maroon);
+  --color-foundation-gold: var(--foundation-gold);
+  --color-foundation-paper: var(--foundation-paper);
+  --color-foundation-sage: var(--foundation-sage);
+  --color-foundation-ink: var(--foundation-ink);
+  --color-edu-navy: var(--edu-navy);
+  --color-edu-royal: var(--edu-royal);
+  --color-edu-sky: var(--edu-sky);
+  --color-edu-paper: var(--edu-paper);
+  --color-edu-ink: var(--edu-ink);
+  --color-crm-success: var(--crm-success);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
+  --crm-success: oklch(0.52 0.13 160);
+  --radius: 0.375rem;
+  /* RILOYD Foundation brand palette: fixed across site themes. */
+  --foundation-green: #123d30;
+  --foundation-maroon: #8b1426;
+  --foundation-gold: #d9b65d;
+  --foundation-paper: #f8f8f5;
+  --foundation-sage: #e8f0ea;
+  --foundation-ink: #17221d;
+  /* Education Support registration palette (navy / royal blue): fixed across site themes. */
+  --edu-navy: #0b1f4b;
+  --edu-royal: #1d4ed8;
+  --edu-sky: #eaf0ff;
+  --edu-paper: #ffffff;
+  --edu-ink: #0f172a;
+  --background: oklch(0.055 0 0);
+  --footer: oklch(0 0 0);
+  --foreground: oklch(0.985 0 0);
+  --soft: oklch(0.84 0 0);
+  --surface: oklch(0.085 0 0);
+  --card: oklch(0.13 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.13 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.625 0.27 28);
+  --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
+  --muted-foreground: oklch(0.72 0 0);
   --accent: oklch(0.968 0.007 247.896);
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --border: oklch(0.25 0 0);
+  --input: oklch(0.25 0 0);
+  --ring: oklch(0.625 0.27 28);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -109,7 +132,6 @@
 }
 
 .dark {
-  color-scheme: dark;
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
@@ -144,6 +166,85 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+/* The original Riloyd charcoal palette remains the default. Light mode
+   switches surfaces without changing the brand's red accent. */
+.light {
+  /* Soft warm paper instead of pure white, with near-black text: calm on the eyes, still high contrast. */
+  --background: oklch(0.975 0.006 80);
+  --footer: oklch(0.945 0.007 80);
+  --foreground: oklch(0.2 0.006 40);
+  --soft: oklch(0.32 0.006 40);
+  --surface: oklch(0.948 0.007 80);
+  --card: oklch(0.995 0.002 80);
+  --card-foreground: oklch(0.2 0.006 40);
+  --popover: oklch(0.995 0.002 80);
+  --popover-foreground: oklch(0.2 0.006 40);
+  --primary: oklch(0.53 0.21 28);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0.007 80);
+  --secondary-foreground: oklch(0.2 0.006 40);
+  --muted: oklch(0.93 0.007 80);
+  --muted-foreground: oklch(0.32 0.006 40);
+  --accent: oklch(0.925 0.007 80);
+  --accent-foreground: oklch(0.2 0.006 40);
+  --border: oklch(0.86 0.008 80);
+  --input: oklch(0.8 0.008 80);
+  --ring: oklch(0.53 0.21 28);
+}
+/* Picture banners without bright light-theme artwork keep their dark photo shading and the dark palette, so light text stays readable on dark photos. */
+.light :is(section, .why-panel):has(> :is(img.absolute, .hero-shade, .why-shade, .contact-shade, .contact-page-hero-shade, .global-hero-shade, .global-cta-shade, .about-hero-shade, .about-vision-shade, .about-global-shade)):not(:has(.art-light)) {
+  --background: oklch(0.055 0 0);
+  --foreground: oklch(0.985 0 0);
+  --soft: oklch(0.84 0 0);
+  --surface: oklch(0.085 0 0);
+  color: var(--foreground);
+}
+/* Dark theme for the Foundation and Education Support pages: surfaces turn dark and text turns light.
+   Brand blocks (hero bands, the 20% card) keep the original palette, so they look the same in every theme. */
+:root:not(.light) .education-support-page {
+  --edu-navy: #e6ecff;
+  --edu-royal: #86a8ff;
+  --edu-sky: #0b1430;
+  --edu-paper: #111c3a;
+  --edu-ink: #d5dcf0;
+}
+:root:not(.light) .foundation-page {
+  --foundation-green: #86cfa9;
+  --foundation-maroon: #f28b9b;
+  --foundation-gold: #e2c06b;
+  --foundation-paper: #0e1613;
+  --foundation-sage: #16221d;
+  --foundation-ink: #dce7e0;
+}
+:root:not(.light) .education-support-page .edu-brand {
+  --edu-navy: #0b1f4b; --edu-royal: #1d4ed8; --edu-sky: #eaf0ff; --edu-paper: #ffffff; --edu-ink: #0f172a;
+}
+:root:not(.light) .foundation-page .foundation-brand {
+  --foundation-green: #123d30; --foundation-maroon: #8b1426; --foundation-gold: #d9b65d;
+  --foundation-paper: #f8f8f5; --foundation-sage: #e8f0ea; --foundation-ink: #17221d;
+}
+:root:not(.light) :is(.education-support-page, .foundation-page) :is(input, select, textarea) { color-scheme: dark; }
+/* Light theme: calm neutral page background like the rest of the site. */
+.light .education-support-page { --edu-sky: #eef2f9; }
+.light .foundation-page { --foundation-sage: #edf2ee; }
+.light .location-band { background: var(--surface); }
+.light .registration-form input[type="date"], .light .registration-form select { color-scheme: light; }
+.light .incubation-community-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .94), oklch(0.03 0 0 / .68) 48%, transparent 82%); }
+/* Banners with bright light-theme artwork show the bright photo on every screen size; words use full-strength dark text.
+   Computers and tablets show the photo with no wash; phones stack the words over the photo, so a soft paper wash keeps them readable. */
+.light :is(section, .why-panel):has(.art-light):has(> :is(.hero-shade, .why-shade, .contact-shade, .contact-page-hero-shade, .global-hero-shade, .global-cta-shade, .about-hero-shade, .about-vision-shade, .about-global-shade)) :is(p, li) { color: var(--foreground); font-weight: 500; }
+.light :is(section, .why-panel):has(.art-light) > :is(.hero-shade, .why-shade, .contact-shade, .contact-page-hero-shade, .global-hero-shade, .global-cta-shade, .about-hero-shade, .about-vision-shade, .about-global-shade) {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--background) 78%, transparent) 0%, color-mix(in oklab, var(--background) 62%, transparent) 55%, color-mix(in oklab, var(--background) 48%, transparent) 100%);
+}
+@media (min-width: 768px) {
+  .light :is(section, .why-panel):has(.art-light) > :is(.hero-shade, .why-shade, .contact-shade, .contact-page-hero-shade, .global-hero-shade, .global-cta-shade, .about-hero-shade, .about-vision-shade, .about-global-shade) { background: none; }
+}
+.light .about-image-shade { background: none; }
+.light .hero-shell::after { background: none; }
+.light .headline { text-shadow: none; }
+.art-light { display: none; }
+.light .art-dark { display: none; } .light .art-light { display: block; }
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -152,5 +253,997 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
   }
+
+  html { scroll-behavior: smooth; }
 }
+
+.hero-shade {
+  background: linear-gradient(90deg, oklch(0.03 0 0 / 0.99) 0%, oklch(0.03 0 0 / 0.9) 31%, oklch(0.03 0 0 / 0.25) 62%, oklch(0.03 0 0 / 0.24) 100%);
+}
+.prototype-hero { min-height: 580px; }
+.innovators-hero { min-height: 530px; }
+.innovators-shade { background: linear-gradient(90deg, var(--background), color-mix(in oklab, var(--background) 86%, transparent) 30%, transparent 68%); }
+.innovators-tricolour { --india-saffron: oklch(0.76 0.17 58); --india-white: oklch(0.985 0 0); --india-green: oklch(0.5 0.14 145); background: linear-gradient(90deg, var(--india-saffron) 0% 33.33%, var(--india-white) 33.33% 66.66%, var(--india-green) 66.66% 100%); }
+.young-challenge-page {
+  --background: oklch(0.07 0 0);
+  --foreground: oklch(0.985 0 0);
+  --surface: oklch(0.12 0.008 20);
+  --primary: oklch(0.62 0.255 25);
+  --primary-foreground: oklch(1 0 0);
+  --muted-foreground: oklch(0.79 0.005 20);
+  --border: oklch(0.3 0.04 20);
+  --input: oklch(0.32 0.025 20);
+  --secondary: oklch(0.95 0 0);
+  --secondary-foreground: oklch(0.15 0 0);
+  --challenge-gold: oklch(0.83 0.16 82);
+  --challenge-wine: oklch(0.2 0.065 23);
+  --challenge-glow: 0 0 28px color-mix(in oklab, var(--primary) 24%, transparent);
+  color-scheme: dark;
+}
+.young-challenge-hero { min-height: 590px; }
+.young-challenge-hero > img { object-position: center center; }
+.young-challenge-shade { background: linear-gradient(90deg, var(--background), color-mix(in oklab, var(--background) 92%, transparent) 25%, transparent 64%); }
+.young-benefits-band { background: var(--challenge-wine); }
+.young-challenge-page > section > div { padding-top: 40px; padding-bottom: 40px; }
+.young-challenge-page #journey h2, .young-challenge-page #fees-rewards h2 { font-size: 28px; text-transform: uppercase; }
+.young-challenge-page #journey ol { gap: 12px; }
+.young-challenge-page #journey li { position: relative; padding: 20px 16px; border: 1px solid var(--border); border-radius: 8px; background: linear-gradient(145deg, var(--surface), var(--background)); }
+.young-challenge-page #journey li > span { display: inline-grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); font-size: 20px; box-shadow: var(--challenge-glow); }
+.young-challenge-page #journey li h3 { min-height: 40px; }
+.young-challenge-page #fees-rewards { border-top: 1px solid var(--primary); }
+.young-challenge-page #fees-rewards article { border-top: 3px solid var(--primary); }
+.young-challenge-page #fees-rewards article:nth-child(2) { border-top-color: var(--challenge-gold); }
+.young-challenge-page #fees-rewards article:nth-child(3) { border-top-color: var(--chart-2); }
+.young-rewards-total { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--challenge-glow); }
+.young-challenge-page .registration-form select { color-scheme: dark; }
+.light .young-challenge-page {
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.2 0.005 25);
+  --surface: oklch(0.96 0.005 25);
+  --primary: oklch(0.52 0.21 25);
+  --muted-foreground: oklch(0.43 0.008 25);
+  --border: oklch(0.82 0.015 25);
+  --input: oklch(0.75 0.015 25);
+  --challenge-gold: oklch(0.48 0.09 75);
+  --challenge-wine: oklch(0.94 0.025 25);
+  --secondary: oklch(0.93 0.006 25);
+  --secondary-foreground: oklch(0.2 0 0);
+  color-scheme: light;
+}
+.young-challenge-page :is(input,textarea,select) { min-width: 0; font-size: 16px; }
+.young-challenge-page :is(input,select) { min-height: 44px; }
+.young-challenge-page :is(form,fieldset,section > div,section > div > div) { min-width: 0; }
+.young-challenge-page .young-section-nav a { min-height: 36px; white-space: normal; }
+.young-challenge-page [data-slot="checkbox"] { flex-shrink: 0; }
+.young-challenge-page .young-hero-copy { position: relative; z-index: 1; }
+.light .young-challenge-page .young-challenge-hero {
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.2 0.005 25);
+  --muted-foreground: oklch(0.43 0.008 25);
+  color: var(--foreground);
+}
+.young-challenge-page .young-section-nav a { color: var(--foreground); }
+@media (max-width: 639px) {
+  .young-challenge-page .young-challenge-hero { min-height: 0; padding-bottom: 250px; }
+  .young-challenge-page .young-challenge-hero > img { height: 300px; }
+  .young-challenge-page .young-challenge-shade { background: linear-gradient(180deg, var(--background) 0%, var(--background) calc(100% - 290px), transparent calc(100% - 220px)); }
+  .young-challenge-page .young-hero-copy h1 > span:nth-child(3) { font-size: 32px; }
+  .young-challenge-page .young-hero-copy > p:nth-of-type(2) { font-size: 18px; }
+  .young-challenge-page .young-hero-copy > div:last-child { display: grid; gap: 10px; }
+  .young-challenge-page .young-hero-copy > div:last-child a { width: 100%; }
+  .young-challenge-page #journey li { display: grid; grid-template-columns: 40px minmax(0,1fr); column-gap: 14px; padding: 16px; }
+  .young-challenge-page #journey li > span { grid-row: span 2; }
+  .young-challenge-page #journey li h3 { margin-top: 0; }
+  .young-challenge-page #journey li p { margin-top: 7px; }
+  .young-challenge-page #fees-rewards h3 { font-size: 18px; }
+  .young-challenge-page #fees-rewards article { padding: 12px 8px; }
+  .young-challenge-page #fees-rewards article a { gap: 4px; }
+  .young-challenge-page #fees-rewards .grid-cols-\[110px_1fr\] { grid-template-columns: 78px minmax(0,1fr); gap: 12px; }
+  .young-challenge-page #fees-rewards .grid-cols-\[110px_1fr\] p.text-lg { font-size: 16px; }
+  .young-challenge-page .young-rewards-total { font-size: 16px; }
+  .young-challenge-page #idea-video ol > li { grid-template-columns: 70px minmax(0,1fr); gap: 12px; }
+  .young-challenge-page :is(#registration,#market-plan,#project-ideas) button { max-width: 100%; white-space: normal; height: auto; min-height: 44px; }
+  .young-challenge-page > section:last-child a { white-space: normal; height: auto; min-height: 48px; }
+}
+@media (max-width: 1023px) and (min-width: 640px) { .young-challenge-hero > img { object-position: 58% center; } .young-challenge-shade { background: linear-gradient(90deg, var(--background), color-mix(in oklab, var(--background) 90%, transparent) 40%, transparent); } }
+@media (max-width: 639px) {
+  .young-challenge-hero { min-height: 820px; }
+  .young-challenge-hero > img { object-position: 70% bottom; height: 410px; top: auto; }
+  .young-challenge-shade { background: linear-gradient(180deg, var(--background) 0%, var(--background) 49%, color-mix(in oklab, var(--background) 72%, transparent) 65%, transparent 85%); }
+  .young-challenge-page > section > div { padding-top: 32px; padding-bottom: 32px; }
+  .young-challenge-page #journey li h3 { min-height: 0; }
+}
+@media (max-width: 639px) {
+  .innovators-hero { min-height: 700px; }
+  .innovators-hero > img { object-position: 65% bottom; }
+  .innovators-shade { background: linear-gradient(180deg, var(--background), color-mix(in oklab, var(--background) 94%, transparent) 40%, color-mix(in oklab, var(--background) 18%, transparent) 78%); }
+}
+.prototype-hero .hero-shade { background: linear-gradient(90deg, var(--background) 0%, color-mix(in oklab, var(--background) 92%, transparent) 30%, color-mix(in oklab, var(--background) 20%, transparent) 70%, transparent); }
+.prototype-page article { transition: border-color .2s ease, transform .2s ease; }
+.prototype-page article:hover { border-color: var(--primary); transform: translateY(-3px); }
+@media (max-width: 639px) {
+  .prototype-hero { min-height: 690px; }
+  .prototype-hero > img { object-position: 64% center; }
+  .prototype-hero .hero-shade { background: linear-gradient(180deg, var(--background) 0%, color-mix(in oklab, var(--background) 90%, transparent) 40%, color-mix(in oklab, var(--background) 30%, transparent) 75%, transparent); }
+}
+.hero-shell::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, oklch(0.03 0 0 / .7), transparent 35%); pointer-events: none; }
+.headline { letter-spacing: 0; text-shadow: 0 3px 20px oklch(0 0 0 / .45); }
+.eyebrow { letter-spacing: .38em; }
+.eyebrow::after { content: ""; display: inline-block; width: 2.2rem; height: 2px; margin-left: 1rem; vertical-align: middle; background: var(--primary); }
+.nav-link { position: relative; padding-block: .75rem; }
+.nav-link::after { content: ""; position: absolute; left: 0; right: 100%; bottom: .25rem; height: 2px; background: var(--primary); transition: right .2s ease; }
+.nav-link:hover::after, .nav-active::after { right: 0; }
+.outline-cta { border-color: var(--primary); transition: background-color .2s ease; }
+.outline-cta:hover, .solid-cta:hover { background-color: oklch(0.54 0.25 28); }
+.solid-cta { transition: background-color .2s ease, transform .2s ease; }
+.solid-cta:hover { transform: translateY(-2px); }
+.mobile-menu summary { list-style: none; cursor: pointer; }
+.mobile-menu summary::-webkit-details-marker { display: none; }
+.service-item:nth-child(odd) { border-bottom: 1px solid var(--border); }
+.service-icon { background: var(--surface); border: 1px solid var(--border); }
+.stat-block { border-color: var(--border); }
+.why-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .97), oklch(0.03 0 0 / .8) 50%, oklch(0.03 0 0 / .2)); }
+.contact-background { object-position: center 55%; }
+.contact-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .94) 0%, oklch(0.03 0 0 / .77) 34%, oklch(0.03 0 0 / .24) 58%, oklch(0.03 0 0 / .08) 100%); }
+.contact-link { display: flex; flex-direction: column; align-items: center; gap: .55rem; font-size: .75rem; text-align: center; border-radius: .75rem; padding: .25rem; outline: none; }
+.contact-link > svg { color: var(--primary); border: 2px solid var(--primary); border-radius: 999px; padding: .42rem; width: 2.25rem; height: 2.25rem; transition: background-color .2s ease, color .2s ease; }
+.contact-link:hover > svg { background: var(--primary); color: var(--primary-foreground); }
+.contact-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.contact-link:focus-visible > svg { background: var(--primary); color: var(--primary-foreground); }
+.contact-link span, .contact-link small { display: block; }
+.contact-link b { font-size: .75rem; }
+.contact-link small { margin-top: .2rem; color: var(--soft); }
+.contact-page-hero-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .98) 0%, oklch(0.03 0 0 / .9) 35%, oklch(0.03 0 0 / .35) 68%, oklch(0.03 0 0 / .56) 100%); }
+.section-label { position: relative; padding-left: 3rem; font-size: .625rem; font-weight: 700; letter-spacing: .32em; text-transform: uppercase; color: var(--soft); }
+.section-label::before { content: ""; position: absolute; left: 0; top: 50%; width: 2rem; height: 2px; background: var(--primary); }
+.contact-field { position: relative; display: block; }
+.contact-field > svg { position: absolute; z-index: 1; left: .9rem; top: .95rem; width: 1rem; height: 1rem; color: var(--soft); }
+.contact-field > input { padding-left: 2.6rem; }
+.location-band { background: oklch(0.075 0 0); }
+.location-grid { opacity: .3; background-image: linear-gradient(25deg, transparent 46%, var(--border) 47%, var(--border) 49%, transparent 50%), linear-gradient(155deg, transparent 46%, var(--border) 47%, var(--border) 49%, transparent 50%); background-size: 150px 90px; }
+.faq-item[open] summary span { transform: rotate(45deg); }
+.faq-item summary span { transition: transform .2s ease; }
+.registration-hero { background: radial-gradient(circle at 78% 42%, oklch(0.2 0.02 28 / .35), transparent 24%), linear-gradient(115deg, var(--background), var(--surface)); }
+.registration-grid { opacity: .22; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(90deg, transparent, black 45%, black); }
+.registration-card { transition: border-color .2s ease, transform .2s ease, background-color .2s ease; }
+.registration-card:hover { border-color: var(--primary); background-color: var(--surface); transform: translateY(-4px); }
+.registration-form input[type="date"] { color-scheme: dark; }
+.registration-form select { color-scheme: dark; }
+.registration-form input[type="file"]::file-selector-button { margin-right: .75rem; border: 0; border-radius: 999px; background: var(--primary); padding: .45rem .8rem; color: var(--primary-foreground); font-weight: 700; }
+.social-link { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 999px; background: var(--foreground); color: var(--background); transition: background-color .2s ease; }
+.social-link:hover { background: var(--primary); color: var(--primary-foreground); }
+.hero-shell i { width: 3px; height: 3px; background: var(--primary); }
+.hero-shell b { width: 2.4rem; height: 2px; background: var(--primary); }
+.global-hero-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .97), oklch(0.03 0 0 / .78) 32%, transparent 69%); }
+.incubation-community-shade { background: linear-gradient(90deg, var(--background) 0%, var(--background) 26%, oklch(0.03 0 0 / .86) 48%, oklch(0.03 0 0 / .2) 82%); }
+.global-cta-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .92), oklch(0.03 0 0 / .5) 48%, transparent 80%); }
+.about-hero-shade { background: linear-gradient(90deg, oklch(0.02 0 0 / .98) 0%, oklch(0.02 0 0 / .9) 34%, oklch(0.02 0 0 / .24) 66%, oklch(0.02 0 0 / .18) 100%); }
+.about-vision-shade { background: linear-gradient(90deg, oklch(0.02 0 0 / .96) 0%, oklch(0.02 0 0 / .82) 56%, oklch(0.02 0 0 / .28) 100%); }
+.about-image-shade { background: linear-gradient(180deg, oklch(0.02 0 0 / .12), transparent 45%, oklch(0.02 0 0 / .35)); }
+.about-global-shade { background: linear-gradient(90deg, oklch(0.02 0 0 / .98) 0%, oklch(0.02 0 0 / .9) 45%, oklch(0.02 0 0 / .46) 75%, oklch(0.02 0 0 / .34) 100%); }
+@media (min-width: 1024px) { .service-item:nth-child(odd) { border-bottom: 0; } }
+@media (max-width: 640px) {
+  .hero-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .96), oklch(0.03 0 0 / .66)); }
+  .hero-shell { min-height: 560px; }
+  .eyebrow { letter-spacing: .22em; }
+  .contact-background { object-position: 57% center; }
+  .contact-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .98), oklch(0.03 0 0 / .72)); }
+  .contact-page-hero-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .98), oklch(0.03 0 0 / .72)); }
+  .contact-link { min-width: 0; }
+  .contact-link small { font-size: .625rem; }
+  .registration-grid { background-size: 34px 34px; }
+  .global-hero-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .94), oklch(0.03 0 0 / .67)); }
+  .about-hero-shade, .about-vision-shade, .about-global-shade { background: linear-gradient(90deg, oklch(0.02 0 0 / .96), oklch(0.02 0 0 / .7)); }
+  .incubation-community-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .95), oklch(0.03 0 0 / .65)); }
+.global-cta-shade { background: linear-gradient(90deg, oklch(0.03 0 0 / .95), oklch(0.03 0 0 / .5)); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* Country logos ship in two artworks: one for dark surfaces, one for light.
+   Each theme shows only its matching file so flag colours stay intact. */
+.logo-show-dark { display: block; }
+.light .logo-show-dark { display: none; }
+.logo-show-light { display: none; }
+.light .logo-show-light { display: block; }
+
+.logo-preview-light {
+  --surface: oklch(0.94 0.004 80);
+  --foreground: oklch(0.16 0.005 40);
+  --border: oklch(0.81 0.005 80);
+}
+.logo-preview-dark {
+  --surface: oklch(0.085 0 0);
+  --foreground: oklch(0.985 0 0);
+  --border: oklch(0.25 0 0);
+}
+
+/* White card surfaces: supporting text reads black, not grey. */
+.bg-card {
+  --muted-foreground: var(--card-foreground);
+  --soft: var(--card-foreground);
+}
+
+/* Footer copyright: each of the three legal lines must stay on one row on phones,
+   so the size shrinks just enough as the screen narrows. */
+.copyright-bar { font-size: max(7px, min(9px, 2.1vw)); }
+@media (min-width: 640px) { .copyright-bar { font-size: 10px; } }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* The employee workspace has a restrained palette, independent of the public site themes. */
+.crm-workspace, [role="dialog"]:has(form [name="ownerId"]), [role="dialog"]:has(input[name="employeeCode"]) {
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.24 0.01 260);
+  --surface: oklch(0.965 0.005 260);
+  --muted-foreground: oklch(0.49 0.01 260);
+  --border: oklch(0.88 0.005 260);
+  --input: var(--border);
+  --primary: oklch(0.53 0.2 25);
+  --primary-foreground: oklch(1 0 0);
+  --accent: oklch(0.94 0.005 260);
+  --accent-foreground: var(--foreground);
+  letter-spacing: 0;
+}
+/* The admin workspace uses the same restrained, always-readable palette in every site theme. */
+.admin-workspace {
+  --background: oklch(0.975 0.003 260);
+  --foreground: oklch(0.22 0.012 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.012 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.012 260);
+  --surface: oklch(0.965 0.004 260);
+  --soft: oklch(0.4 0.01 260);
+  --muted: oklch(0.955 0.004 260);
+  --muted-foreground: oklch(0.47 0.012 260);
+  --secondary: oklch(0.955 0.004 260);
+  --secondary-foreground: oklch(0.22 0.012 260);
+  --border: oklch(0.89 0.005 260);
+  --input: oklch(0.86 0.006 260);
+  --primary: oklch(0.53 0.2 25);
+  --primary-foreground: oklch(1 0 0);
+  --accent: oklch(0.95 0.012 25);
+  --accent-foreground: oklch(0.38 0.12 25);
+  --ring: oklch(0.53 0.2 25);
+  color-scheme: light;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+.admin-workspace section { background-image: none !important; }
+/* Each section already gets a title in the admin header, so the panel's own first heading is not repeated. */
+.admin-panel-body > :is(section, div):first-of-type > h2:first-child { display: none; }
+.admin-panel-body > :is(section, div):first-of-type:has(> h2:first-child) { margin-top: 1.25rem; }
+.admin-workspace :is(h1, h2, h3, h4, p, li, span, a, label) { text-shadow: none; }
+.crm-workspace section { background-image: none !important; }
+.crm-workspace header { background: var(--background); border-bottom: 1px solid var(--border); }
+.crm-progress { accent-color: var(--crm-success); }
+.crm-workspace input, .crm-workspace select { max-width: 100%; }
+
+/* Employee & admin workspaces (Admin, CRM, BDE/BDM, My Volunteers, Volunteer): one premium light palette with a dark menu,
+   independent of the public site themes. Placed after the older workspace palettes so it wins. */
+.dash-shell, html:has(.dash-shell) {
+  --background: oklch(0.975 0.003 260);
+  --foreground: oklch(0.205 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+  --surface: oklch(0.965 0.003 260);
+  --soft: oklch(0.42 0 0);
+  --muted: oklch(0.955 0.003 260);
+  --muted-foreground: oklch(0.52 0 0);
+  --secondary: oklch(0.955 0.003 260);
+  --secondary-foreground: oklch(0.205 0 0);
+  --border: oklch(0.925 0 0);
+  --input: oklch(0.88 0 0);
+  --primary: oklch(0.42 0.14 18);
+  --primary-foreground: oklch(1 0 0);
+  --accent: oklch(0.955 0.02 18);
+  --accent-foreground: oklch(0.38 0.13 18);
+  --ring: oklch(0.42 0.14 18);
+  --destructive: oklch(0.6 0.19 25);
+  --dash-success: oklch(0.55 0.12 160);
+  --dash-warning: oklch(0.73 0.15 75);
+  --dash-danger: oklch(0.6 0.19 25);
+  --dash-info: oklch(0.56 0.15 250);
+  --dash-side-bg: oklch(0.195 0 0);
+  --dash-side-fg: oklch(0.96 0 0);
+  --dash-side-muted: oklch(0.68 0 0);
+  --dash-side-line: oklch(0.28 0 0);
+  --dash-side-hover: oklch(0.25 0 0);
+  --dash-side-active: oklch(0.42 0.14 18);
+  --dash-side-active-fg: oklch(1 0 0);
+  font-family: "Inter", "Montserrat", sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  color-scheme: light;
+}
+.dash-shell .bg-card { --muted-foreground: oklch(0.5 0 0); }
+/* Workspace themes chosen from the top bar (saved per device): light (above), dark and eye comfort.
+   Set on <html> so dialogs and menus that open outside the workspace frame use the same readable colours. */
+html[data-dash-theme="dark"]:has(.dash-shell), html[data-dash-theme="dark"] .dash-shell {
+  --background: oklch(0.17 0.006 260);
+  --foreground: oklch(0.95 0.003 260);
+  --card: oklch(0.215 0.007 260);
+  --card-foreground: oklch(0.95 0.003 260);
+  --popover: oklch(0.235 0.008 260);
+  --popover-foreground: oklch(0.95 0.003 260);
+  --surface: oklch(0.2 0.006 260);
+  --soft: oklch(0.82 0.005 260);
+  --muted: oklch(0.26 0.007 260);
+  --muted-foreground: oklch(0.76 0.008 260);
+  --secondary: oklch(0.27 0.008 260);
+  --secondary-foreground: oklch(0.95 0.003 260);
+  --border: oklch(0.32 0.008 260);
+  --input: oklch(0.38 0.01 260);
+  --primary: oklch(0.68 0.16 22);
+  --primary-foreground: oklch(0.15 0.01 22);
+  --accent: oklch(0.3 0.05 20);
+  --accent-foreground: oklch(0.9 0.06 20);
+  --ring: oklch(0.68 0.16 22);
+  --destructive: oklch(0.7 0.18 25);
+  --dash-success: oklch(0.72 0.14 160);
+  --dash-warning: oklch(0.8 0.14 80);
+  --dash-danger: oklch(0.7 0.18 25);
+  --dash-info: oklch(0.7 0.13 250);
+  --dash-side-bg: oklch(0.13 0.005 260);
+  --dash-side-line: oklch(0.24 0.006 260);
+  --dash-side-hover: oklch(0.21 0.006 260);
+  --dash-side-active: oklch(0.5 0.15 20);
+  color-scheme: dark;
+}
+html[data-dash-theme="dark"] .dash-shell .bg-card { --muted-foreground: oklch(0.76 0.008 260); }
+/* Eye comfort: warm paper tones, softer contrast and no pure white, for long working hours. */
+html[data-dash-theme="comfort"]:has(.dash-shell), html[data-dash-theme="comfort"] .dash-shell {
+  --background: oklch(0.945 0.022 85);
+  --foreground: oklch(0.27 0.025 60);
+  --card: oklch(0.97 0.02 85);
+  --card-foreground: oklch(0.27 0.025 60);
+  --popover: oklch(0.97 0.02 85);
+  --popover-foreground: oklch(0.27 0.025 60);
+  --surface: oklch(0.93 0.025 85);
+  --soft: oklch(0.4 0.025 60);
+  --muted: oklch(0.915 0.028 85);
+  --muted-foreground: oklch(0.45 0.03 60);
+  --secondary: oklch(0.915 0.028 85);
+  --secondary-foreground: oklch(0.27 0.025 60);
+  --border: oklch(0.86 0.03 80);
+  --input: oklch(0.8 0.035 75);
+  --primary: oklch(0.45 0.13 35);
+  --primary-foreground: oklch(0.98 0.015 85);
+  --accent: oklch(0.9 0.045 60);
+  --accent-foreground: oklch(0.38 0.1 40);
+  --ring: oklch(0.45 0.13 35);
+  --dash-side-bg: oklch(0.28 0.03 55);
+  --dash-side-fg: oklch(0.94 0.025 85);
+  --dash-side-muted: oklch(0.78 0.03 80);
+  --dash-side-line: oklch(0.36 0.03 55);
+  --dash-side-hover: oklch(0.34 0.035 55);
+  --dash-side-active: oklch(0.48 0.12 40);
+  color-scheme: light;
+}
+html[data-dash-theme="comfort"] .dash-shell .bg-card { --muted-foreground: oklch(0.45 0.03 60); }
+/* Form fields stay readable in every workspace theme, including ones styled for the public site. */
+.dash-shell :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) { color: var(--foreground); background-color: var(--card); }
+.dash-shell :is(input, textarea)::placeholder { color: var(--muted-foreground); opacity: 1; }
+.dash-shell option { color: var(--foreground); background: var(--card); }
+.dash-side { background: var(--dash-side-bg); color: var(--dash-side-fg); }
+.dash-side-scroll { scrollbar-width: thin; scrollbar-color: var(--dash-side-line) transparent; }
+.dash-nav-item {
+  position: relative; display: flex; width: 100%; align-items: center; gap: 0.75rem; border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem; font-size: 0.8125rem; font-weight: 500; color: var(--dash-side-muted);
+  transition: background-color .15s, color .15s;
+}
+.dash-nav-item:hover { background: var(--dash-side-hover); color: var(--dash-side-fg); }
+.dash-nav-item:focus-visible { outline: 2px solid var(--dash-side-active); outline-offset: 1px; }
+.dash-nav-active, .dash-nav-active:hover { background: var(--dash-side-active); color: var(--dash-side-active-fg); font-weight: 600; }
+.dash-nav-badge {
+  min-width: 1.25rem; border-radius: 999px; padding: 0 0.4rem; font-size: 10px; font-weight: 700; line-height: 1.25rem; text-align: center;
+  background: color-mix(in oklab, var(--dash-side-fg) 14%, transparent); color: var(--dash-side-fg);
+}
+.dash-nav-active .dash-nav-badge { background: color-mix(in oklab, white 25%, transparent); }
+.dash-topbar { background: color-mix(in oklab, var(--background) 88%, transparent); backdrop-filter: blur(10px); }
+.dash-card { border: 1px solid var(--border); border-radius: 0.75rem; background: var(--card); color: var(--card-foreground); box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 5%, transparent); }
+
+/* Overview number tiles: one size for every label / value / note, scaled to the tile width so long amounts never spill out. */
+.dash-tile { display: block; width: 100%; height: 100%; min-width: 0; container-type: inline-size; border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.75rem 0.875rem; text-align: left; color: var(--card-foreground); background: color-mix(in oklab, var(--muted) 40%, var(--card)); transition: border-color .15s, background-color .15s, transform .15s, box-shadow .15s; }
+button.dash-tile { cursor: pointer; }
+button.dash-tile:hover { border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); background: color-mix(in oklab, var(--primary) 6%, var(--card)); }
+button.dash-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.dash-stat-label { font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.dash-stat-value { margin-top: 0.25rem; font-size: min(clamp(1rem, 0.55rem + 8cqi, 1.5rem), calc(100cqi / (var(--len, 8) * 0.6))); font-weight: 650; line-height: 1.2; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-stat-note { margin-top: 0.125rem; font-size: 11.5px; line-height: 1.35; color: var(--muted-foreground); overflow-wrap: anywhere; }
+/* Grid cells may shrink below their content, so a wide number or table can never push the page off the screen. */
+.dash-shell main .grid > * { min-width: 0; }
+.dash-shell .dash-kpi-value { overflow-wrap: anywhere; line-height: 1.15; }
+
+/* Scale once, at the document root: portalled dialogs/popovers must not be scaled twice.
+   Only an actual workspace frame activates this, never a login or public install prompt. */
+@media screen and (min-width: 1024px) {
+  html:has([data-dashboard-frame]) { --dash-density-scale: 0.85; zoom: var(--dash-density-scale); }
+  html[data-dash-density="100"]:has([data-dashboard-frame]) { --dash-density-scale: 1; }
+  html[data-dash-density="75"]:has([data-dashboard-frame]) { --dash-density-scale: 0.75; }
+  [data-dashboard-frame] { min-height: calc(100dvh / var(--dash-density-scale)); }
+  /* Floating UI positions wrappers in physical pixels; preserve that space, scale contents only. */
+  html:has([data-dashboard-frame]) [data-radix-popper-content-wrapper] { zoom: calc(1 / var(--dash-density-scale)); }
+  html:has([data-dashboard-frame]) [data-radix-popper-content-wrapper] > * { zoom: var(--dash-density-scale); }
+}
+
+/* Reward & recognition scheme banners and the "Remove your zero" alert (dashboards only). */
+.reward-banner { --reward-tone: var(--dash-warning); border: 1px solid color-mix(in oklab, var(--reward-tone) 55%, var(--border)); border-radius: 0.75rem; background: linear-gradient(135deg, color-mix(in oklab, var(--reward-tone) 22%, var(--card)), var(--card) 70%); color: var(--card-foreground); }
+.reward-banner[data-tone="green"] { --reward-tone: var(--dash-success); }
+.reward-banner[data-tone="blue"] { --reward-tone: var(--ring); }
+.reward-banner[data-tone="red"] { --reward-tone: var(--dash-danger); }
+.reward-badge { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 9999px; padding: 0.125rem 0.625rem; font-size: 11px; font-weight: 700; background: color-mix(in oklab, var(--reward-tone, var(--dash-warning)) 30%, transparent); color: var(--foreground); }
+.reward-meter { height: 0.5rem; border-radius: 9999px; background: var(--muted); overflow: hidden; }
+.reward-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--reward-tone, var(--dash-warning)); transition: width 400ms ease; }
+.zero-alert { border: 1px solid var(--dash-danger); border-radius: 0.75rem; background: color-mix(in oklab, var(--dash-danger) 14%, var(--card)); color: var(--card-foreground); animation: zero-pulse 2.4s ease-in-out infinite; }
+@keyframes zero-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--dash-danger) 35%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--dash-danger) 0%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .zero-alert { animation: none; } }
+.dash-gate-art {
+  background:
+    radial-gradient(60% 50% at 85% 15%, color-mix(in oklab, var(--dash-side-active) 45%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 10% 90%, color-mix(in oklab, var(--dash-side-active) 25%, transparent), transparent 70%),
+    repeating-linear-gradient(115deg, transparent 0 46px, color-mix(in oklab, var(--dash-side-fg) 4%, transparent) 46px 47px);
+}
+.dash-shell table thead th { letter-spacing: 0.04em; }
+/* Keep sideways swipes for the workspace menu instead of the browser's back/forward gesture where the browser allows it. */
+html:has(.dash-shell), body:has(.dash-shell) { overscroll-behavior-x: none; }
+
+.dash-logo-on-dark { display: none; }
+html[data-dash-theme="dark"] .dash-logo-on-dark { display: block; }
+html[data-dash-theme="dark"] .dash-logo-on-light { display: none; }
+
+/* First-login guided tour (dashboards): the spotlight cuts a hole in a dimmed screen and glides between targets. */
+:root { --guide-shade: oklch(0.12 0.005 260 / 0.62); }
+.guide-spot { position: fixed; border-radius: 0.75rem; box-shadow: 0 0 0 9999px var(--guide-shade), 0 0 0 3px var(--primary); transition: top .32s cubic-bezier(.2,.7,.2,1), left .32s cubic-bezier(.2,.7,.2,1), width .32s cubic-bezier(.2,.7,.2,1), height .32s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+.guide-shade { position: fixed; inset: 0; background: var(--guide-shade); animation: guide-fade .2s ease-out; }
+.guide-card { animation: guide-pop .24s cubic-bezier(.2,.7,.2,1); }
+@keyframes guide-fade { from { opacity: 0; } }
+@keyframes guide-pop { from { opacity: 0; translate: 0 8px; } }
+
+/* Thin bar at the very top while a page change is loading. */
+.nav-progress { position: fixed; inset: 0 0 auto 0; z-index: 70; height: 2px; pointer-events: none; overflow: hidden; }
+.nav-progress > span { display: block; height: 100%; width: 40%; background: var(--primary); box-shadow: 0 0 8px var(--primary); animation: nav-progress 1.1s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes nav-progress { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+/* Smoother taps on phones and gentle page entry. */
+a, button, [role="button"], summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; animation-timing-function: ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { .guide-spot, .guide-card, .guide-shade, .nav-progress > span { animation: none; transition: none; } }
+
+/* Help Centre */
+.help-search { border: 1px solid var(--border); background: var(--card); color: var(--card-foreground); border-radius: 9999px; box-shadow: 0 6px 24px color-mix(in oklab, var(--foreground) 8%, transparent); transition: box-shadow .2s, border-color .2s; }
+.help-search:focus-within { border-color: var(--primary); box-shadow: 0 8px 30px color-mix(in oklab, var(--primary) 18%, transparent); }
+.help-card { border: 1px solid var(--border); border-radius: 1rem; background: var(--card); color: var(--card-foreground); transition: border-color .2s, transform .2s, box-shadow .2s; }
+.help-card:hover { border-color: color-mix(in oklab, var(--primary) 55%, var(--border)); transform: translateY(-2px); box-shadow: 0 10px 30px color-mix(in oklab, var(--foreground) 8%, transparent); }
+.help-step { counter-increment: help-step; }
+.help-step::before { content: counter(help-step); display: grid; place-items: center; flex-shrink: 0; width: 1.75rem; height: 1.75rem; border-radius: 9999px; background: var(--primary); color: var(--primary-foreground); font-size: .8rem; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* Professional workspace refresh: deep navy menu, soft blue-grey canvas, rounded cards, clickable cards lift on hover. */
+.dash-shell, html:has(.dash-shell) {
+  --background: oklch(0.965 0.012 250);
+  --muted: oklch(0.95 0.012 250);
+  --secondary: oklch(0.95 0.012 250);
+  --surface: oklch(0.955 0.012 250);
+  --border: oklch(0.915 0.012 250);
+  --primary: oklch(0.42 0.13 258);
+  --ring: oklch(0.42 0.13 258);
+  --accent: oklch(0.95 0.03 258);
+  --accent-foreground: oklch(0.36 0.12 258);
+  --dash-side-bg: oklch(0.33 0.11 258);
+  --dash-side-fg: oklch(0.98 0.005 258);
+  --dash-side-muted: oklch(0.8 0.04 258);
+  --dash-side-line: oklch(0.4 0.1 258);
+  --dash-side-hover: oklch(0.39 0.11 258);
+  --dash-side-active: oklch(0.5 0.13 255);
+  --dash-side-active-fg: oklch(1 0 0);
+  --wa: oklch(0.62 0.15 150);
+  --wa-fg: oklch(1 0 0);
+}
+html[data-dash-theme="dark"] .dash-shell, html[data-dash-theme="dark"]:has(.dash-shell) { --wa: oklch(0.7 0.15 150); --wa-fg: oklch(0.15 0 0); }
+.dash-shell .dash-card { border-radius: 1rem; box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent), 0 8px 24px -12px color-mix(in oklab, var(--primary) 18%, transparent); }
+.dash-shell .dash-nav-item { border-radius: 0.6rem; }
+.dash-click { cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.dash-click:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--primary) 40%, transparent); }
+.dash-click:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dash-click, .dash-click:hover { transform: none; transition: none; } }
+.wa-btn { background: var(--wa); color: var(--wa-fg); }
+.wa-btn:hover { filter: brightness(1.06); }
+.wa-icon { color: var(--wa); }
+.wa-badge { background: color-mix(in oklab, var(--wa) 16%, transparent); color: var(--wa); }
+.wa-hero { background: linear-gradient(120deg, color-mix(in oklab, var(--wa) 14%, var(--card)), var(--card) 65%); }
+
+/* Dashboard design styles (picked from the top bar, saved per device). They change menu, accent and card shape only,
+   so the Light / Dark / Eye comfort themes keep their own canvas colours. Accent tints mix from --primary so they suit every theme. */
+html[data-dash-style]:has(.dash-shell), html[data-dash-style] .dash-shell {
+  --accent: color-mix(in oklab, var(--primary) 12%, var(--card));
+  --accent-foreground: var(--primary);
+}
+.dash-topnav { background: var(--card); }
+.dash-top-item {
+  display: inline-flex; flex-shrink: 0; align-items: center; gap: 0.45rem; border-radius: 0.5rem; padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); white-space: nowrap; transition: background-color .15s, color .15s;
+}
+.dash-top-item:hover { background: var(--muted); color: var(--foreground); }
+.dash-top-item:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.dash-top-active, .dash-top-active:hover { background: var(--primary); color: var(--primary-foreground); font-weight: 600; box-shadow: 0 6px 16px -8px var(--primary); }
+.dash-top-active .dash-nav-badge { background: color-mix(in oklab, var(--primary-foreground) 25%, transparent); color: var(--primary-foreground); }
+.dash-top-item .dash-nav-badge { background: color-mix(in oklab, var(--primary) 14%, transparent); color: var(--primary); }
+.dash-top-active.dash-top-item .dash-nav-badge { color: var(--primary-foreground); }
+/* Insight (report-dashboard look): soft blue canvas, white card header, navy tab band with pill tabs,
+   colourful gradient number tiles and donut/line charts (charts switch in crm/overview-charts.tsx). */
+html[data-dash-style="insight"]:has(.dash-shell), html[data-dash-style="insight"] .dash-shell {
+  --primary: oklch(0.47 0.16 255); --ring: oklch(0.47 0.16 255); --primary-foreground: oklch(1 0 0);
+  --insight-navy: oklch(0.32 0.11 262); --insight-navy-2: oklch(0.42 0.14 258);
+  --insight-1: oklch(0.47 0.16 255); --insight-2: oklch(0.72 0.13 235); --insight-3: oklch(0.4 0.17 285);
+  --insight-4: oklch(0.65 0.04 250); --insight-5: oklch(0.72 0.15 155); --insight-6: oklch(0.7 0.17 20);
+  --insight-tile-1: linear-gradient(120deg, oklch(0.5 0.2 290), oklch(0.45 0.17 268));
+  --insight-tile-2: linear-gradient(120deg, oklch(0.4 0.15 262), oklch(0.44 0.15 250));
+  --insight-tile-3: linear-gradient(120deg, oklch(0.5 0.14 245), oklch(0.6 0.13 225));
+  --insight-tile-4: linear-gradient(120deg, oklch(0.6 0.12 215), oklch(0.7 0.15 162));
+  --dash-side-bg: var(--insight-navy); --dash-side-fg: oklch(0.97 0.01 250); --dash-side-muted: oklch(0.78 0.04 250);
+  --dash-side-line: oklch(0.4 0.09 260); --dash-side-hover: oklch(0.38 0.11 260);
+  --dash-side-active: oklch(0.52 0.12 252); --dash-side-active-fg: oklch(1 0 0);
+}
+html[data-dash-style="insight"]:not([data-dash-theme="dark"]):not([data-dash-theme="comfort"]):has(.dash-shell),
+html[data-dash-style="insight"]:not([data-dash-theme="dark"]):not([data-dash-theme="comfort"]) .dash-shell {
+  --background: oklch(0.955 0.018 250);
+}
+html[data-dash-style="insight"][data-dash-theme="dark"]:has(.dash-shell), html[data-dash-style="insight"][data-dash-theme="dark"] .dash-shell {
+  --primary: oklch(0.7 0.13 245); --ring: oklch(0.7 0.13 245); --primary-foreground: oklch(0.16 0.03 255);
+  --insight-1: oklch(0.62 0.15 252); --insight-2: oklch(0.78 0.11 230); --insight-3: oklch(0.6 0.16 290);
+}
+html[data-dash-style="insight"] .dash-shell .dash-topbar { background: var(--card); }
+html[data-dash-style="insight"] .dash-shell .dash-topnav {
+  background: linear-gradient(100deg, var(--insight-navy), var(--insight-navy-2)); border-color: transparent;
+  border-radius: 0 0 0 1.75rem; margin-left: clamp(0rem, 6vw, 6rem);
+}
+html[data-dash-style="insight"] .dash-shell .dash-top-item { color: oklch(0.9 0.03 250); }
+html[data-dash-style="insight"] .dash-shell .dash-top-item:hover { background: oklch(1 0 0 / 0.1); color: oklch(1 0 0); }
+html[data-dash-style="insight"] .dash-shell .dash-top-active,
+html[data-dash-style="insight"] .dash-shell .dash-top-active:hover { background: oklch(0.55 0.1 250 / 0.75); color: oklch(1 0 0); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.18); }
+html[data-dash-style="insight"] .dash-shell .dash-top-item .dash-nav-badge { background: oklch(1 0 0 / 0.18); color: oklch(1 0 0); }
+html[data-dash-style="insight"] .dash-shell .dash-topnav .bg-border { background: oklch(1 0 0 / 0.2); }
+html[data-dash-style="insight"] .dash-shell .dash-card { border-color: transparent; border-radius: 0.875rem; box-shadow: 0 1px 3px color-mix(in oklab, var(--foreground) 8%, transparent), 0 6px 18px -12px color-mix(in oklab, var(--insight-navy) 35%, transparent); }
+/* Number tiles: gradient fills in sequence (purple, navy, blue, teal-green), white text. */
+html[data-dash-style="insight"] .dash-shell .dash-kpi { background: var(--insight-tile-1); color: oklch(1 0 0); border-radius: 0.75rem; }
+html[data-dash-style="insight"] .dash-shell :nth-child(4n+2 of .dash-kpi) { background: var(--insight-tile-2); }
+html[data-dash-style="insight"] .dash-shell :nth-child(4n+3 of .dash-kpi) { background: var(--insight-tile-3); }
+html[data-dash-style="insight"] .dash-shell :nth-child(4n of .dash-kpi) { background: var(--insight-tile-4); }
+html[data-dash-style="insight"] .dash-shell .dash-kpi .text-muted-foreground { color: oklch(1 0 0 / 0.85); }
+html[data-dash-style="insight"] .dash-shell .dash-kpi .dash-kpi-value { color: oklch(1 0 0); font-weight: 600; }
+html[data-dash-style="insight"] .dash-shell .dash-kpi > div > span[style] { color: oklch(1 0 0) !important; background: oklch(1 0 0 / 0.16) !important; }
+html[data-dash-style="insight"] .dash-shell .dash-kpi.dash-click:hover { filter: brightness(1.08); }
+/* Riloyd (logo colours): near-black menu like the logo's ink, Riloyd crimson for highlights, warm off-white canvas,
+   number tiles alternating crimson and charcoal. */
+html[data-dash-style="riloyd"]:has(.dash-shell), html[data-dash-style="riloyd"] .dash-shell {
+  --primary: oklch(0.5 0.2 27); --ring: oklch(0.5 0.2 27); --primary-foreground: oklch(1 0 0);
+  --riloyd-red: oklch(0.5 0.2 27); --riloyd-red-2: oklch(0.42 0.17 25); --riloyd-ink: oklch(0.2 0.006 30); --riloyd-ink-2: oklch(0.3 0.01 30);
+  --dash-side-bg: var(--riloyd-ink); --dash-side-fg: oklch(0.97 0.004 30); --dash-side-muted: oklch(0.74 0.012 30);
+  --dash-side-line: oklch(0.3 0.01 30); --dash-side-hover: oklch(0.27 0.012 30);
+  --dash-side-active: var(--riloyd-red); --dash-side-active-fg: oklch(1 0 0);
+}
+html[data-dash-style="riloyd"]:not([data-dash-theme="dark"]):not([data-dash-theme="comfort"]):has(.dash-shell),
+html[data-dash-style="riloyd"]:not([data-dash-theme="dark"]):not([data-dash-theme="comfort"]) .dash-shell {
+  --background: oklch(0.975 0.006 40); --muted: oklch(0.955 0.008 40); --secondary: oklch(0.955 0.008 40); --border: oklch(0.91 0.01 40);
+}
+html[data-dash-style="riloyd"][data-dash-theme="dark"]:has(.dash-shell), html[data-dash-style="riloyd"][data-dash-theme="dark"] .dash-shell {
+  --primary: oklch(0.66 0.19 25); --ring: oklch(0.66 0.19 25); --primary-foreground: oklch(0.15 0.02 25); --dash-side-bg: oklch(0.13 0.005 30);
+}
+html[data-dash-style="riloyd"] .dash-shell .dash-side { border-right: 3px solid var(--riloyd-red); }
+html[data-dash-style="riloyd"] .dash-shell .dash-nav-active { box-shadow: 0 8px 18px -10px oklch(0.5 0.2 27 / 0.8); }
+html[data-dash-style="riloyd"] .dash-shell .dash-topbar { box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--riloyd-red) 70%, transparent); }
+html[data-dash-style="riloyd"] .dash-shell .dash-card { border-radius: 0.875rem; }
+html[data-dash-style="riloyd"] .dash-shell .dash-kpi { background: linear-gradient(120deg, var(--riloyd-red), var(--riloyd-red-2)); color: oklch(1 0 0); border-color: transparent; border-radius: 0.75rem; }
+html[data-dash-style="riloyd"] .dash-shell :nth-child(even of .dash-kpi) { background: linear-gradient(120deg, var(--riloyd-ink), var(--riloyd-ink-2)); }
+html[data-dash-style="riloyd"] .dash-shell .dash-kpi .text-muted-foreground { color: oklch(1 0 0 / 0.82); }
+html[data-dash-style="riloyd"] .dash-shell .dash-kpi .dash-kpi-value { color: oklch(1 0 0); font-weight: 650; }
+html[data-dash-style="riloyd"] .dash-shell .dash-kpi > div > span[style] { color: oklch(1 0 0) !important; background: oklch(1 0 0 / 0.16) !important; }
+html[data-dash-style="riloyd"] .dash-shell .dash-kpi.dash-click:hover { filter: brightness(1.1); }
+/* Gen: 3D look. Raised cards with a lit top edge and stacked shadows that tilt toward the pointer side and lift on hover,
+   aqua/teal accent, side menu items pressed in like keys. Motion is switched off for people who ask for reduced motion. */
+html[data-dash-style="gen"]:has(.dash-shell), html[data-dash-style="gen"] .dash-shell {
+  --primary: oklch(0.6 0.13 195); --ring: oklch(0.6 0.13 195); --primary-foreground: oklch(0.99 0.01 195);
+  --gen-glow: oklch(0.78 0.14 175); --gen-deep: oklch(0.42 0.1 230);
+  --dash-side-bg: oklch(0.2 0.035 230); --dash-side-fg: oklch(0.96 0.015 200); --dash-side-muted: oklch(0.74 0.03 210);
+  --dash-side-line: oklch(0.28 0.04 225); --dash-side-hover: oklch(0.26 0.045 222);
+  --dash-side-active: oklch(0.6 0.13 195); --dash-side-active-fg: oklch(0.99 0.01 195);
+  --gen-shadow: 0 1px 0 color-mix(in oklab, var(--foreground) 6%, transparent), 0 6px 0 -2px color-mix(in oklab, var(--gen-deep) 22%, transparent), 0 18px 30px -18px color-mix(in oklab, var(--gen-deep) 55%, transparent);
+  --gen-shadow-up: 0 1px 0 color-mix(in oklab, var(--foreground) 6%, transparent), 0 12px 0 -4px color-mix(in oklab, var(--gen-deep) 26%, transparent), 0 34px 44px -22px color-mix(in oklab, var(--gen-deep) 65%, transparent), 0 0 0 1px color-mix(in oklab, var(--gen-glow) 45%, transparent);
+}
+html[data-dash-style="gen"][data-dash-theme="dark"]:has(.dash-shell), html[data-dash-style="gen"][data-dash-theme="dark"] .dash-shell {
+  --primary: oklch(0.78 0.13 185); --ring: oklch(0.78 0.13 185); --primary-foreground: oklch(0.18 0.04 210);
+  --gen-deep: oklch(0.05 0.02 230); --dash-side-bg: oklch(0.14 0.03 230); --dash-side-active: oklch(0.66 0.13 190);
+}
+html[data-dash-style="gen"] .dash-shell main { perspective: 1400px; }
+html[data-dash-style="gen"] .dash-shell .dash-card {
+  position: relative; border-radius: 1.1rem; border-color: color-mix(in oklab, var(--primary) 18%, var(--border));
+  background: linear-gradient(165deg, color-mix(in oklab, var(--card) 100%, white 6%), var(--card) 55%, color-mix(in oklab, var(--card) 92%, var(--gen-deep)));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 55%, transparent), var(--gen-shadow);
+  transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
+}
+html[data-dash-style="gen"][data-dash-theme="dark"] .dash-shell .dash-card { box-shadow: inset 0 1px 0 color-mix(in oklab, white 10%, transparent), var(--gen-shadow); }
+html[data-dash-style="gen"] .dash-shell .dash-card:hover { transform: translateY(-4px) rotateX(3deg); box-shadow: inset 0 1px 0 color-mix(in oklab, white 55%, transparent), var(--gen-shadow-up); }
+html[data-dash-style="gen"] .dash-shell .dash-trio:hover { transform: none; }
+html[data-dash-style="gen"] .dash-shell button.dash-tile:hover { transform: translateY(-3px); box-shadow: var(--gen-shadow); }
+html[data-dash-style="gen"] .dash-shell .dash-click:hover { transform: translateY(-6px) rotateX(6deg) rotateY(-4deg) scale(1.015); }
+html[data-dash-style="gen"] .dash-shell .dash-click:active { transform: translateY(-1px) scale(.99); transition-duration: .08s; }
+html[data-dash-style="gen"] .dash-shell .dash-kpi { overflow: hidden; }
+html[data-dash-style="gen"] .dash-shell .dash-kpi::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in oklab, var(--gen-glow) 28%, transparent) 50%, transparent 65%);
+  transform: translateX(-120%); transition: transform .7s ease;
+}
+html[data-dash-style="gen"] .dash-shell .dash-kpi:hover::after { transform: translateX(120%); }
+html[data-dash-style="gen"] .dash-shell .dash-kpi .dash-kpi-value { font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 2px 0 color-mix(in oklab, var(--primary) 22%, transparent); }
+html[data-dash-style="gen"] .dash-shell .dash-nav-item { border-radius: 0.7rem; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+html[data-dash-style="gen"] .dash-shell .dash-nav-item:hover { transform: translateX(3px); }
+html[data-dash-style="gen"] .dash-shell .dash-nav-active {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--dash-side-active) 80%, white), var(--dash-side-active) 45%, color-mix(in oklab, var(--dash-side-active) 75%, var(--gen-deep)));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.35), 0 4px 0 color-mix(in oklab, var(--dash-side-active) 45%, var(--gen-deep)), 0 10px 18px -8px color-mix(in oklab, var(--gen-glow) 70%, transparent);
+}
+html[data-dash-style="gen"] .dash-shell .dash-topbar {
+  background: color-mix(in oklab, var(--card) 82%, transparent); backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--primary) 25%, transparent), 0 10px 24px -20px var(--gen-deep);
+}
+html[data-dash-style="gen"] .dash-shell main button.inline-flex:not(:disabled) { transition: transform .15s ease, box-shadow .15s ease; }
+html[data-dash-style="gen"] .dash-shell main button.inline-flex:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 14px -8px color-mix(in oklab, var(--primary) 70%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-dash-style="gen"] .dash-shell .dash-card, html[data-dash-style="gen"] .dash-shell .dash-nav-item, html[data-dash-style="gen"] .dash-shell main button.inline-flex { transition: none; }
+  html[data-dash-style="gen"] .dash-shell .dash-card:hover, html[data-dash-style="gen"] .dash-shell button.dash-tile:hover, html[data-dash-style="gen"] .dash-shell .dash-click:hover, html[data-dash-style="gen"] .dash-shell .dash-nav-item:hover, html[data-dash-style="gen"] .dash-shell main button.inline-flex:hover { transform: none; }
+  html[data-dash-style="gen"] .dash-shell .dash-kpi::after { display: none; }
+}
+/* Style picker previews: each swatch shows that style's menu and accent. */
+.dash-swatch { display: grid; grid-template-columns: 30% 1fr; width: 4.5rem; height: 2.75rem; overflow: hidden; border-radius: 0.4rem; border: 1px solid var(--border); background: var(--background); }
+.dash-swatch > i:first-child { background: oklch(0.33 0.11 258); }
+.dash-swatch > i:last-child { margin: 0.4rem; border-radius: 0.2rem; background: var(--card); box-shadow: inset 0 3px 0 oklch(0.42 0.13 258); }
+.dash-swatch[data-style="insight"] { grid-template-columns: 1fr; grid-template-rows: 28% 1fr; background: oklch(0.955 0.018 250); }
+.dash-swatch[data-style="insight"] > i:first-child { background: linear-gradient(100deg, var(--card) 35%, oklch(0.32 0.11 262) 35%); }
+.dash-swatch[data-style="insight"] > i:last-child { background: linear-gradient(90deg, oklch(0.5 0.2 290) 25%, oklch(0.4 0.15 262) 25% 50%, oklch(0.55 0.14 240) 50% 75%, oklch(0.68 0.15 170) 75%); }
+.dash-swatch[data-style="riloyd"] { background: oklch(0.975 0.006 40); }
+.dash-swatch[data-style="riloyd"] > i:first-child { background: oklch(0.2 0.006 30); box-shadow: inset -2px 0 0 oklch(0.5 0.2 27); }
+.dash-swatch[data-style="riloyd"] > i:last-child { background: linear-gradient(90deg, oklch(0.5 0.2 27) 50%, oklch(0.25 0.008 30) 50%); }
+.dash-swatch[data-style="gen"] { background: oklch(0.96 0.015 200); }
+.dash-swatch[data-style="gen"] > i:first-child { background: oklch(0.2 0.035 230); }
+.dash-swatch[data-style="gen"] > i:last-child { background: linear-gradient(165deg, oklch(0.99 0.01 195), oklch(0.93 0.03 200)); box-shadow: inset 0 3px 0 oklch(0.6 0.13 195), 0 3px 0 -1px oklch(0.42 0.1 230 / 0.35); }
+.dash-swatch-mini { width: 1.5rem; height: 1.125rem; border-radius: 0.25rem; border-color: var(--dash-side-line); }
+.dash-swatch-mini > i:last-child { margin: 0.15rem; }
+/* Insight puts the logo on a light top bar (except in the Dark theme), so swap in the dark-ink logo there. */
+.dash-logo-ink { display: none; }
+html[data-dash-style="insight"]:not([data-dash-theme="dark"]) .dash-shell .dash-topbar .dash-logo-ink { display: block; }
+html[data-dash-style="insight"]:not([data-dash-theme="dark"]) .dash-shell .dash-topbar .dash-logo-white { display: none; }
+
+/* Strong hover effects for Classic, Insight and Riloyd (Gen has its own 3D set above). Everything mixes from --primary,
+   so the effects follow each design, the Light / Dark / Eye comfort mode and a custom colour. Motion is off for reduced-motion users. */
+html:not([data-dash-style="gen"]) .dash-shell .dash-card { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .25s ease, filter .25s ease; }
+html:not([data-dash-style="gen"]) .dash-shell .dash-card:hover { border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent), 0 18px 40px -20px color-mix(in oklab, var(--primary) 55%, transparent); }
+html:not([data-dash-style="gen"]) .dash-shell .dash-kpi, html:not([data-dash-style="gen"]) .dash-shell button.dash-tile { position: relative; overflow: hidden; }
+html:not([data-dash-style="gen"]) .dash-shell .dash-kpi:hover, html:not([data-dash-style="gen"]) .dash-shell .dash-click:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), 0 22px 44px -18px color-mix(in oklab, var(--primary) 65%, transparent); }
+html:not([data-dash-style="gen"]) .dash-shell button.dash-tile:hover { transform: translateY(-4px) scale(1.03); border-color: var(--primary); box-shadow: 0 16px 30px -16px color-mix(in oklab, var(--primary) 70%, transparent); }
+html:not([data-dash-style="gen"]) .dash-shell .dash-click:active, html:not([data-dash-style="gen"]) .dash-shell button.dash-tile:active { transform: translateY(-1px) scale(.99); transition-duration: .08s; }
+/* Light sweep across number tiles on hover. */
+html:not([data-dash-style="gen"]) .dash-shell .dash-kpi::after, html:not([data-dash-style="gen"]) .dash-shell button.dash-tile::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in oklab, white 35%, transparent) 50%, transparent 65%);
+  transform: translateX(-120%); transition: transform .7s ease;
+}
+html:not([data-dash-style="gen"]) .dash-shell .dash-kpi:hover::after, html:not([data-dash-style="gen"]) .dash-shell button.dash-tile:hover::after { transform: translateX(120%); }
+.dash-shell .dash-kpi > div > span { transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.dash-shell .dash-kpi:hover > div > span { transform: scale(1.18) rotate(-8deg); }
+/* Menu items slide and get a coloured edge; top tabs lift. */
+html:not([data-dash-style="gen"]) .dash-shell .dash-nav-item { position: relative; transition: background-color .18s, color .18s, transform .18s ease, box-shadow .18s ease; }
+html:not([data-dash-style="gen"]) .dash-shell .dash-nav-item:hover { transform: translateX(4px); box-shadow: inset 3px 0 0 var(--dash-side-active); }
+html:not([data-dash-style="gen"]) .dash-shell .dash-nav-active:hover { box-shadow: 0 8px 18px -10px color-mix(in oklab, var(--dash-side-active) 80%, transparent); }
+.dash-shell .dash-top-item { transition: background-color .15s, color .15s, transform .18s ease, box-shadow .18s ease; }
+.dash-shell .dash-top-item:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -10px color-mix(in oklab, var(--primary) 70%, transparent); }
+/* Buttons lift, table rows light up. */
+html:not([data-dash-style="gen"]) .dash-shell button.inline-flex:not(:disabled) { transition: transform .15s ease, box-shadow .15s ease, background-color .15s, color .15s, border-color .15s; }
+html:not([data-dash-style="gen"]) .dash-shell button.inline-flex:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px color-mix(in oklab, var(--primary) 60%, transparent); }
+.dash-shell main tbody tr { transition: background-color .15s, box-shadow .15s; }
+.dash-shell main tbody tr:hover { background: color-mix(in oklab, var(--primary) 8%, transparent); box-shadow: inset 3px 0 0 var(--primary); }
+@media (prefers-reduced-motion: reduce) {
+  .dash-shell .dash-card, .dash-shell .dash-card:hover, .dash-shell .dash-kpi:hover, .dash-shell .dash-click:hover, .dash-shell button.dash-tile:hover,
+  .dash-shell .dash-nav-item:hover, .dash-shell .dash-top-item:hover, .dash-shell button.inline-flex:hover, .dash-shell .dash-kpi:hover > div > span { transform: none !important; }
+  .dash-shell .dash-kpi::after, .dash-shell button.dash-tile::after { display: none; }
+}
+
+/* Extra hover effects (dashboards and website). Only for people who allow motion; colours mix from --primary so they follow every theme. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Dashboards: top-bar buttons, tabs, pipeline cards, menus, icons inside buttons, badges, links. */
+  .dash-shell .dash-topbar :is(button, a) { transition: transform .18s ease, box-shadow .18s ease, background-color .15s, color .15s, border-color .15s; }
+  .dash-shell .dash-topbar :is(button, a):hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 50%, var(--border)); box-shadow: 0 8px 18px -10px color-mix(in oklab, var(--primary) 70%, transparent); }
+  .dash-shell :is(button, a):hover > svg:first-child { transform: scale(1.15); }
+  .dash-shell :is(button, a) > svg:first-child { transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+  .dash-shell [role="tab"] { transition: transform .18s ease, color .15s, background-color .15s, box-shadow .18s ease; }
+  .dash-shell [role="tab"]:not([data-state="active"]):hover { transform: translateY(-2px); color: var(--primary); box-shadow: inset 0 -2px 0 var(--primary); }
+  .dash-shell .lead-card { transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease; }
+  .dash-shell .lead-card:hover { transform: translateY(-3px) scale(1.01); box-shadow: 0 14px 28px -16px color-mix(in oklab, var(--tone, var(--primary)) 85%, transparent); }
+  :is(.dash-shell, html:has(.dash-shell)) [role="menuitem"], :is(.dash-shell, html:has(.dash-shell)) [role="option"] { transition: transform .15s ease, background-color .15s; }
+  :is(.dash-shell, html:has(.dash-shell)) [role="menuitem"]:hover, :is(.dash-shell, html:has(.dash-shell)) [role="option"]:hover { transform: translateX(4px); }
+  .dash-shell main :is(.rounded-full, .dash-nav-badge, .dash-new-tag) { transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+  .dash-shell main :is(.rounded-full, .dash-new-tag):hover { transform: scale(1.08); }
+  .dash-shell main a:not(.inline-flex) { transition: color .15s, text-underline-offset .15s; }
+  .dash-shell main a:not(.inline-flex):hover { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+  .dash-shell main :is(input, select, textarea):hover:not(:focus):not(:disabled) { border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); }
+  .dash-shell main :is(input, select, textarea):focus { box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent); }
+
+  /* Website: service tiles, number blocks, buttons, contact and social icons, footer links, any bordered card link. */
+  .service-item > a { position: relative; transition: background-color .2s, transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease; }
+  .service-item > a::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--primary); transition: width .3s ease; }
+  .service-item > a:hover { transform: translateY(-6px); box-shadow: 0 22px 40px -24px color-mix(in oklab, var(--primary) 80%, transparent); z-index: 1; }
+  .service-item > a:hover::after { width: 100%; }
+  .service-item > a > svg:first-child { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+  .service-item > a:hover > svg:first-child { transform: scale(1.25) rotate(-8deg); }
+  .service-item > a > svg:last-child { transition: transform .25s ease; }
+  .service-item > a:hover > svg:last-child { transform: translateX(6px); }
+  .stat-block { transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .2s; }
+  .stat-block:hover { transform: translateY(-4px) scale(1.03); border-color: var(--primary); }
+  .solid-cta, .outline-cta { transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+  .solid-cta:hover, .outline-cta:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 28px -12px color-mix(in oklab, var(--primary) 75%, transparent); }
+  :is(.solid-cta, .outline-cta) svg { transition: transform .2s ease; }
+  :is(.solid-cta, .outline-cta):hover svg { transform: translateX(5px); }
+  .contact-link > svg { transition: background-color .2s ease, color .2s ease, transform .3s cubic-bezier(.3,1.6,.5,1), box-shadow .2s ease; }
+  .contact-link:hover > svg { transform: scale(1.18) rotate(-10deg); box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 20%, transparent); }
+  .social-link { transition: background-color .2s ease, color .2s ease, transform .25s cubic-bezier(.3,1.6,.5,1); }
+  .social-link:hover { transform: translateY(-4px) rotate(8deg) scale(1.12); }
+  .registration-card:hover { box-shadow: 0 20px 40px -22px color-mix(in oklab, var(--primary) 80%, transparent); }
+  footer a { transition: color .15s, transform .2s ease; }
+  footer a:not(.social-link):hover { color: var(--primary); transform: translateX(4px); }
+  .nav-link { transition: color .15s, text-shadow .2s; }
+  .nav-link:hover { color: var(--primary); text-shadow: 0 0 14px color-mix(in oklab, var(--primary) 45%, transparent); }
+  html:not(:has(.dash-shell)) main a:is(.border, [class*=" border-"]):not(.solid-cta):not(.outline-cta) { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .2s; }
+  html:not(:has(.dash-shell)) main a:is(.border, [class*=" border-"]):not(.solid-cta):not(.outline-cta):hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 18px 36px -22px color-mix(in oklab, var(--primary) 75%, transparent); }
+  html:not(:has(.dash-shell)) main a svg.lucide-arrow-right { transition: transform .2s ease; }
+  html:not(:has(.dash-shell)) main a:hover svg.lucide-arrow-right { transform: translateX(5px); }
+}
+
+/* Custom colour (Theme settings → Colour, saved per device). The page sets --dash-accent* on <html> and marks it data-dash-accent;
+   these overrides use !important so the chosen colour wins over every design and mode. Dark mode uses the lighter variant. */
+html[data-dash-accent]:has(.dash-shell), html[data-dash-accent] .dash-shell {
+  --primary: var(--dash-accent) !important; --ring: var(--dash-accent) !important; --primary-foreground: var(--dash-accent-fg) !important;
+  --accent: color-mix(in oklab, var(--dash-accent) 12%, var(--card)) !important; --accent-foreground: var(--dash-accent) !important;
+  --dash-side-active: var(--dash-accent) !important; --dash-side-active-fg: var(--dash-accent-fg) !important;
+  --riloyd-red: var(--dash-accent) !important; --riloyd-red-2: color-mix(in oklab, var(--dash-accent) 78%, black) !important;
+  --insight-1: var(--dash-accent) !important;
+  --insight-tile-1: linear-gradient(120deg, var(--dash-accent), color-mix(in oklab, var(--dash-accent) 75%, black)) !important;
+  --insight-tile-2: linear-gradient(120deg, color-mix(in oklab, var(--dash-accent) 70%, black), color-mix(in oklab, var(--dash-accent) 85%, black)) !important;
+  --insight-tile-3: linear-gradient(120deg, color-mix(in oklab, var(--dash-accent) 85%, white), var(--dash-accent)) !important;
+  --insight-tile-4: linear-gradient(120deg, color-mix(in oklab, var(--dash-accent) 60%, oklch(0.6 0.12 200)), color-mix(in oklab, var(--dash-accent) 45%, oklch(0.7 0.15 162))) !important;
+  --gen-glow: color-mix(in oklab, var(--dash-accent) 70%, white) !important;
+}
+html[data-dash-accent][data-dash-theme="dark"]:has(.dash-shell), html[data-dash-accent][data-dash-theme="dark"] .dash-shell {
+  --primary: var(--dash-accent-dark) !important; --ring: var(--dash-accent-dark) !important; --primary-foreground: var(--dash-accent-dark-fg) !important;
+  --accent: color-mix(in oklab, var(--dash-accent-dark) 16%, var(--card)) !important; --accent-foreground: var(--dash-accent-dark) !important;
+}
+
+/* Pipeline colour codes: soft tints mixed from the card colour, a coloured left edge and a small label, so they stay calm in every theme. */
+.lead-card[data-tone] { border-left-width: 4px; border-left-color: var(--tone); background: color-mix(in oklab, var(--tone) 9%, var(--card)); }
+.lead-tone-chip { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .05rem .5rem; font-size: 10.5px; font-weight: 600; line-height: 1.1rem;
+  background: color-mix(in oklab, var(--tone) 15%, var(--card)); color: color-mix(in oklab, var(--tone) 70%, var(--foreground)); }
+.lead-tone-chip::before { content: ""; width: .45rem; height: .45rem; border-radius: 999px; background: var(--tone); }
+[data-tone="lost-payment"] { --tone: oklch(0.62 0.13 20); }
+[data-tone="lost-unreached"] { --tone: oklch(0.6 0.02 260); }
+[data-tone="lost-dropped"] { --tone: oklch(0.66 0.1 55); }
+[data-tone="won-high"] { --tone: oklch(0.58 0.12 160); }
+[data-tone="won-full"] { --tone: oklch(0.7 0.11 150); }
+[data-tone="won-part"] { --tone: oklch(0.68 0.08 195); }
+[data-tone="prop-payment"] { --tone: oklch(0.62 0.11 245); }
+[data-tone="prop-overdue"] { --tone: oklch(0.72 0.12 75); }
+[data-tone="prop-scheduled"] { --tone: oklch(0.62 0.1 290); }
+[data-tone="prop-none"] { --tone: oklch(0.65 0.015 250); }
+
+/* "New" tag for updated menu items and updates (What's new). */
+.dash-new-tag {
+  display: inline-flex; align-items: center; border-radius: 999px; padding: 0 0.45rem; font-size: 10px; font-weight: 700; line-height: 1.15rem;
+  text-transform: uppercase; letter-spacing: 0.04em; background: var(--dash-success); color: var(--background);
+}
+.dash-nav-new:not(.dash-nav-active) { box-shadow: inset 3px 0 0 var(--dash-success); background: color-mix(in oklab, var(--dash-success) 12%, transparent); }
+.dash-new-row { background: color-mix(in oklab, var(--dash-success) 10%, transparent); }
+.dash-new-tag-css::before { content: attr(data-label); }
+tr.dash-new-row > td:first-child { box-shadow: inset 3px 0 0 var(--dash-success); }
+
+/* Care pop-ups and eye break: soft pop-in, rolling "googly" eyes (still for reduced motion). */
+@keyframes dash-pop-in { from { opacity: 0; transform: translateY(-8px) scale(.96); } to { opacity: 1; transform: none; } }
+.dash-pop { animation: dash-pop-in .25s cubic-bezier(.2,.7,.2,1); }
+@keyframes eye-roll { 0%,100% { transform: translate(0,0); } 20% { transform: translate(14px,0); } 40% { transform: translate(0,-14px); } 60% { transform: translate(-14px,0); } 80% { transform: translate(0,14px); } }
+@keyframes eye-blink { 0%,90%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.eye-pupil { animation: eye-roll 2.4s ease-in-out infinite; }
+.eye-ball { animation: eye-blink 3s infinite; }
+@media (prefers-reduced-motion: reduce) { .dash-pop, .eye-pupil, .eye-ball { animation: none; } }
+
+/* Spatial UI: floating depth panels, soft ambient light, rounded glass-like surfaces. */
+html[data-dash-style="spatial"]:has(.dash-shell), html[data-dash-style="spatial"] .dash-shell {
+  --primary: oklch(0.6 0.12 250); --ring: oklch(0.6 0.12 250); --primary-foreground: oklch(0.99 0 0);
+  --dash-side-bg: oklch(0.24 0.02 260); --dash-side-fg: oklch(0.97 0.01 250); --dash-side-muted: oklch(0.75 0.02 250);
+  --dash-side-line: oklch(0.32 0.02 260); --dash-side-hover: oklch(0.3 0.03 258); --dash-side-active: oklch(0.6 0.12 250); --dash-side-active-fg: oklch(0.99 0 0);
+}
+html[data-dash-style="spatial"] .dash-shell .dash-card, html[data-dash-style="spatial"] .dash-shell .dash-kpi {
+  border-radius: 1.5rem; border-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+  box-shadow: 0 2px 4px color-mix(in oklab, var(--foreground) 5%, transparent), 0 24px 48px -24px color-mix(in oklab, var(--primary) 40%, transparent);
+  transition: transform .25s, box-shadow .25s;
+}
+html[data-dash-style="spatial"] .dash-shell .dash-card:hover { transform: translateY(-3px) scale(1.005); }
+html[data-dash-style="spatial"] .dash-shell .dash-side { margin: 0.5rem; border-radius: 1.5rem; height: calc(100% - 1rem); }
+
+/* Maximalism: loud colour, thick outlines, hard offset shadows, striped tiles. */
+html[data-dash-style="maximal"]:has(.dash-shell), html[data-dash-style="maximal"] .dash-shell {
+  --primary: oklch(0.6 0.25 340); --ring: oklch(0.6 0.25 340); --primary-foreground: oklch(0.99 0 0);
+  --dash-side-bg: oklch(0.3 0.15 290); --dash-side-fg: oklch(0.98 0.02 90); --dash-side-muted: oklch(0.85 0.1 90);
+  --dash-side-line: oklch(0.85 0.18 95); --dash-side-hover: oklch(0.4 0.18 300); --dash-side-active: oklch(0.85 0.18 95); --dash-side-active-fg: oklch(0.2 0.05 290);
+}
+html[data-dash-style="maximal"] .dash-shell .dash-card { border: 3px solid var(--foreground); border-radius: 0.5rem; box-shadow: 6px 6px 0 var(--primary); }
+html[data-dash-style="maximal"] .dash-shell .dash-kpi { border: 3px solid var(--foreground); border-radius: 0.5rem; box-shadow: 5px 5px 0 var(--foreground); color: oklch(0.15 0.03 290);
+  background: repeating-linear-gradient(45deg, oklch(0.88 0.17 95), oklch(0.88 0.17 95) 12px, oklch(0.84 0.17 95) 12px, oklch(0.84 0.17 95) 24px); }
+html[data-dash-style="maximal"] .dash-shell :nth-child(3n+2 of .dash-kpi) { background: repeating-linear-gradient(45deg, oklch(0.8 0.15 180), oklch(0.8 0.15 180) 12px, oklch(0.76 0.15 180) 12px, oklch(0.76 0.15 180) 24px); }
+html[data-dash-style="maximal"] .dash-shell :nth-child(3n of .dash-kpi) { background: repeating-linear-gradient(45deg, oklch(0.78 0.16 340), oklch(0.78 0.16 340) 12px, oklch(0.74 0.16 340) 12px, oklch(0.74 0.16 340) 24px); }
+html[data-dash-style="maximal"] .dash-shell .dash-kpi .text-muted-foreground { color: oklch(0.25 0.04 290); }
+html[data-dash-style="maximal"] .dash-shell .dash-kpi-value { font-weight: 900; }
+html[data-dash-style="maximal"] .dash-shell h1, html[data-dash-style="maximal"] .dash-shell h2 { font-weight: 900; letter-spacing: -0.02em; }
+
+/* Claymorphism: puffy rounded cards with outer drop and inner highlights, pastel accent. */
+html[data-dash-style="clay"]:has(.dash-shell), html[data-dash-style="clay"] .dash-shell {
+  --primary: oklch(0.65 0.14 300); --ring: oklch(0.65 0.14 300); --primary-foreground: oklch(0.99 0 0);
+  --dash-side-bg: oklch(0.9 0.04 300); --dash-side-fg: oklch(0.3 0.06 300); --dash-side-muted: oklch(0.5 0.05 300);
+  --dash-side-line: oklch(0.85 0.04 300); --dash-side-hover: oklch(0.86 0.06 300); --dash-side-active: oklch(0.69 0.14 30); --dash-side-active-fg: oklch(0.19 0.025 30);
+  --clay-lavender: oklch(0.91 0.035 300); --clay-mint: oklch(0.93 0.035 160); --clay-peach: oklch(0.93 0.04 45); --clay-blue: oklch(0.93 0.028 240);
+  --clay-shadow: color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+html[data-dash-style="clay"][data-dash-theme="dark"]:has(.dash-shell), html[data-dash-style="clay"][data-dash-theme="dark"] .dash-shell {
+  --dash-side-bg: oklch(0.28 0.05 300); --dash-side-fg: oklch(0.95 0.02 300); --dash-side-muted: oklch(0.75 0.04 300); --dash-side-hover: oklch(0.34 0.06 300); --dash-side-line: oklch(0.34 0.05 300);
+  --clay-lavender: oklch(0.29 0.035 300); --clay-mint: oklch(0.29 0.035 160); --clay-peach: oklch(0.29 0.04 45); --clay-blue: oklch(0.29 0.028 240);
+}
+html[data-dash-style="clay"] .dash-shell .dash-card, html[data-dash-style="clay"] .dash-shell .dash-kpi {
+  border: none; border-radius: 1.75rem;
+  box-shadow: 10px 12px 24px -8px color-mix(in oklab, var(--primary) 35%, transparent), inset -6px -6px 12px color-mix(in oklab, var(--foreground) 6%, transparent), inset 6px 6px 12px color-mix(in oklab, var(--card) 70%, oklch(1 0 0));
+}
+html[data-dash-style="clay"] .dash-shell :is(.dash-card,.dash-kpi,.dash-tile) { color: var(--foreground); background: var(--clay-lavender); border-radius: 1rem; box-shadow: 7px 9px 18px -9px var(--clay-shadow), inset 2px 2px 5px color-mix(in oklab, var(--card) 70%, transparent), inset -3px -3px 7px var(--clay-shadow); }
+html[data-dash-style="clay"] .dash-shell :is(.dash-card,.dash-kpi,.dash-tile):nth-child(4n+2) { background: var(--clay-mint); }
+html[data-dash-style="clay"] .dash-shell :is(.dash-card,.dash-kpi,.dash-tile):nth-child(4n+3) { background: var(--clay-peach); }
+html[data-dash-style="clay"] .dash-shell :is(.dash-card,.dash-kpi,.dash-tile):nth-child(4n+4) { background: var(--clay-blue); }
+html[data-dash-style="clay"] .dash-shell :is(.dash-card,.dash-kpi,.dash-tile) :is(.text-muted-foreground,.dash-kpi-value) { color: var(--foreground); }
+html[data-dash-style="clay"] .dash-shell .dash-nav-active { border-radius: 1rem; box-shadow: inset 3px 3px 6px oklch(1 0 0 / 0.3), 4px 6px 12px -4px var(--primary); }
+
+/* Glassmorphism: colourful backdrop, frosted translucent cards. */
+html[data-dash-style="glass"]:has(.dash-shell), html[data-dash-style="glass"] .dash-shell {
+  --primary: oklch(0.58 0.16 230); --ring: oklch(0.58 0.16 230); --primary-foreground: oklch(0.99 0 0);
+  --dash-side-bg: oklch(0.25 0.06 250 / 0.75); --dash-side-fg: oklch(0.97 0.01 240); --dash-side-muted: oklch(0.8 0.03 240);
+  --dash-side-line: oklch(1 0 0 / 0.15); --dash-side-hover: oklch(1 0 0 / 0.1); --dash-side-active: oklch(1 0 0 / 0.22); --dash-side-active-fg: oklch(1 0 0);
+}
+html[data-dash-style="glass"] .dash-shell { background-image: radial-gradient(circle at 15% 20%, color-mix(in oklab, oklch(0.7 0.18 300) 35%, transparent), transparent 45%), radial-gradient(circle at 85% 30%, color-mix(in oklab, oklch(0.75 0.15 200) 35%, transparent), transparent 45%), radial-gradient(circle at 50% 90%, color-mix(in oklab, oklch(0.8 0.15 80) 30%, transparent), transparent 50%); background-attachment: fixed; }
+html[data-dash-style="glass"] .dash-shell .dash-card, html[data-dash-style="glass"] .dash-shell .dash-kpi, html[data-dash-style="glass"] .dash-shell .dash-topbar {
+  background: color-mix(in oklab, var(--card) 55%, transparent); backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid color-mix(in oklab, oklch(1 0 0) 35%, transparent); border-radius: 1.25rem;
+  box-shadow: 0 8px 32px -12px color-mix(in oklab, var(--foreground) 25%, transparent);
+}
+html[data-dash-style="glass"] .dash-shell .dash-topbar { border-radius: 0; }
+html[data-dash-style="glass"] .dash-shell .dash-side { backdrop-filter: blur(20px); }
+
+/* Liquid cards: blob corners, flowing animated gradients. Motion stops for reduced-motion users. */
+html[data-dash-style="liquid"]:has(.dash-shell), html[data-dash-style="liquid"] .dash-shell {
+  --primary: oklch(0.6 0.17 165); --ring: oklch(0.6 0.17 165); --primary-foreground: oklch(0.99 0 0);
+  --dash-side-bg: oklch(0.22 0.05 200); --dash-side-fg: oklch(0.96 0.02 170); --dash-side-muted: oklch(0.76 0.04 180);
+  --dash-side-line: oklch(0.3 0.05 200); --dash-side-hover: oklch(0.28 0.06 190); --dash-side-active: oklch(0.6 0.17 165); --dash-side-active-fg: oklch(0.99 0 0);
+}
+html[data-dash-style="liquid"] .dash-shell .dash-card { border-radius: 2rem 1.25rem 2.25rem 1.5rem; border-color: color-mix(in oklab, var(--primary) 25%, transparent); box-shadow: 0 16px 36px -22px var(--primary); }
+html[data-dash-style="liquid"] .dash-shell .dash-kpi {
+  border: none; border-radius: 42% 58% 55% 45% / 30% 35% 65% 70%; color: oklch(1 0 0);
+  background: linear-gradient(120deg, oklch(0.6 0.17 165), oklch(0.55 0.16 220), oklch(0.6 0.18 290), oklch(0.6 0.17 165)); background-size: 300% 300%;
+  animation: liquid-flow 10s ease-in-out infinite;
+}
+html[data-dash-style="liquid"] .dash-shell .dash-kpi .text-muted-foreground, html[data-dash-style="liquid"] .dash-shell .dash-kpi .dash-kpi-value { color: oklch(1 0 0); }
+html[data-dash-style="liquid"] .dash-shell .dash-nav-active { border-radius: 999px; }
+@keyframes liquid-flow { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-dash-style="liquid"] .dash-shell .dash-kpi { animation: none; }
+  html[data-dash-style="spatial"] .dash-shell .dash-card:hover { transform: none; }
+}
+
+/* Dashboard background picture (chosen per device in Theme settings). A wash of the page colour keeps text readable in every mode. */
+html[data-dash-bg] .dash-shell[data-dashboard-frame] {
+  background-image: linear-gradient(color-mix(in oklab, var(--background) 74%, transparent), color-mix(in oklab, var(--background) 82%, transparent)), var(--dash-bg-url);
+  background-size: cover; background-position: center; background-attachment: fixed;
+}
+html[data-dash-bg] .dash-shell .dash-card { background: color-mix(in oklab, var(--card) 90%, transparent); }
+
+/* Spatial UI refresh: ambient light behind floating glass panels. */
+html[data-dash-style="spatial"]:not([data-dash-bg]) .dash-shell[data-dashboard-frame] { background-image: radial-gradient(ellipse at 20% 0%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 55%), radial-gradient(ellipse at 90% 100%, color-mix(in oklab, oklch(0.7 0.12 300) 16%, transparent), transparent 55%); background-attachment: fixed; }
+html[data-dash-style="spatial"] .dash-shell .dash-card { background: color-mix(in oklab, var(--card) 78%, transparent); backdrop-filter: blur(14px); }
+html[data-dash-style="spatial"] .dash-shell .dash-topbar { background: color-mix(in oklab, var(--card) 70%, transparent); backdrop-filter: blur(16px); }
+
+/* Glassmorphism refresh: menus, pop-ups and dialogs frost too. */
+html[data-dash-style="glass"] [role="dialog"], html[data-dash-style="glass"] [role="menu"], html[data-dash-style="glass"] [data-radix-popper-content-wrapper] > * {
+  background: color-mix(in oklab, var(--popover, var(--card)) 78%, transparent); backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid color-mix(in oklab, oklch(1 0 0) 30%, transparent);
+}
+
+/* Claymorphism refresh: puffy buttons. */
+html[data-dash-style="clay"] .dash-shell button[data-slot="button"], html[data-dash-style="clay"] .dash-shell .dash-shell-btn {
+  border-radius: 1rem; box-shadow: 4px 5px 10px -4px color-mix(in oklab, var(--primary) 40%, transparent), inset 2px 2px 4px oklch(1 0 0 / 0.35), inset -2px -2px 4px color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+/* Maximalism refresh: bold banner headings. */
+html[data-dash-style="maximal"] .dash-shell h1 { text-transform: uppercase; text-shadow: 3px 3px 0 color-mix(in oklab, var(--primary) 55%, transparent); }
+html[data-dash-style="maximal"] .dash-shell .dash-topbar { border-bottom: 3px solid var(--foreground); }
+
+/* Liquidmorphism: slow flowing organic gradient backdrop, soft blob cards. */
+html[data-dash-style="liquidmorph"]:has(.dash-shell), html[data-dash-style="liquidmorph"] .dash-shell {
+  --primary: oklch(0.6 0.16 260); --ring: oklch(0.6 0.16 260); --primary-foreground: oklch(0.99 0 0);
+  --dash-side-bg: oklch(0.24 0.06 270); --dash-side-fg: oklch(0.97 0.02 260); --dash-side-muted: oklch(0.78 0.04 260);
+  --dash-side-line: oklch(0.32 0.06 270); --dash-side-hover: oklch(0.3 0.07 270); --dash-side-active: oklch(0.6 0.16 260); --dash-side-active-fg: oklch(0.99 0 0);
+}
+html[data-dash-style="liquidmorph"]:not([data-dash-bg]) .dash-shell[data-dashboard-frame] {
+  background-image: radial-gradient(40% 50% at 20% 30%, color-mix(in oklab, oklch(0.7 0.15 200) 28%, transparent), transparent), radial-gradient(45% 55% at 80% 20%, color-mix(in oklab, oklch(0.68 0.17 300) 26%, transparent), transparent), radial-gradient(50% 50% at 60% 90%, color-mix(in oklab, oklch(0.75 0.14 160) 24%, transparent), transparent);
+  background-size: 160% 160%; animation: liquid-flow 24s ease-in-out infinite;
+}
+html[data-dash-style="liquidmorph"] .dash-shell .dash-card, html[data-dash-style="liquidmorph"] .dash-shell .dash-kpi { border-radius: 2rem 1.5rem 2.25rem 1.75rem; border-color: color-mix(in oklab, var(--primary) 18%, transparent); background: color-mix(in oklab, var(--card) 82%, transparent); backdrop-filter: blur(12px); }
+html[data-dash-style="liquidmorph"] .dash-shell .dash-nav-active { border-radius: 999px; }
+
+/* Liquidcardism refresh: iridescent liquid-glass edge with floating depth. */
+html[data-dash-style="liquid"] .dash-shell .dash-card {
+  background: linear-gradient(color-mix(in oklab, var(--card) 86%, transparent), color-mix(in oklab, var(--card) 86%, transparent)) padding-box,
+    linear-gradient(135deg, oklch(0.75 0.15 165 / 0.7), oklch(0.7 0.15 260 / 0.5), oklch(0.75 0.15 330 / 0.6)) border-box;
+  border: 1.5px solid transparent; backdrop-filter: blur(10px); box-shadow: 0 18px 40px -24px var(--primary);
+}
+@media (prefers-reduced-motion: reduce) { html[data-dash-style="liquidmorph"] .dash-shell[data-dashboard-frame] { animation: none; } }
+.dash-swatch[data-style="liquidmorph"] { background: linear-gradient(135deg, oklch(0.8 0.1 200), oklch(0.75 0.12 300)); }
+.dash-swatch[data-style="liquidmorph"] > i:first-child { background: oklch(0.24 0.06 270); }
+
+/* Riloyd Special: obsidian + midnight navy glass with restrained royal wine-crimson light. */
+html[data-dash-style="special"]:has(.dash-shell), html[data-dash-style="special"] .dash-shell {
+  --primary: oklch(0.45 0.15 5); --ring: oklch(0.55 0.16 5); --primary-foreground: oklch(0.99 0 0);
+  --dash-side-bg: oklch(0.15 0.02 265 / 0.82); --dash-side-fg: oklch(0.96 0.01 260); --dash-side-muted: oklch(0.72 0.02 260);
+  --dash-side-line: oklch(1 0 0 / 0.08); --dash-side-hover: oklch(1 0 0 / 0.06); --dash-side-active: oklch(0.45 0.15 5); --dash-side-active-fg: oklch(0.99 0 0);
+}
+html[data-dash-style="special"][data-dash-theme="dark"]:not([data-dash-bg]) .dash-shell[data-dashboard-frame] { background-image: radial-gradient(ellipse at 100% 0%, oklch(0.45 0.15 5 / 0.18), transparent 50%), linear-gradient(160deg, oklch(0.16 0.015 265), oklch(0.2 0.03 265)); background-attachment: fixed; }
+html[data-dash-style="special"] .dash-shell .dash-side { backdrop-filter: blur(20px); border-right: 1px solid oklch(1 0 0 / 0.08); }
+html[data-dash-style="special"] .dash-shell .dash-topbar { background: color-mix(in oklab, var(--card) 70%, transparent); backdrop-filter: blur(18px); }
+html[data-dash-style="special"] .dash-shell .dash-card {
+  border-radius: 1.25rem; backdrop-filter: blur(14px) saturate(140%);
+  background: linear-gradient(color-mix(in oklab, var(--card) 80%, transparent), color-mix(in oklab, var(--card) 80%, transparent)) padding-box,
+    linear-gradient(140deg, oklch(1 0 0 / 0.22), oklch(1 0 0 / 0.04) 45%, oklch(0.5 0.15 5 / 0.45)) border-box;
+  border: 1px solid transparent; box-shadow: 0 24px 48px -28px oklch(0.1 0.02 265 / 0.7);
+}
+html[data-dash-style="special"] .dash-shell .dash-kpi { border-radius: 1.25rem; border: 1px solid oklch(1 0 0 / 0.1); color: oklch(0.98 0 0);
+  background: linear-gradient(135deg, oklch(0.22 0.03 265), oklch(0.3 0.08 5)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), 0 18px 36px -22px oklch(0.45 0.15 5 / 0.6); }
+html[data-dash-style="special"] .dash-shell :nth-child(even of .dash-kpi) { background: linear-gradient(135deg, oklch(0.2 0.03 265), oklch(0.28 0.05 260)); }
+html[data-dash-style="special"] .dash-shell .dash-kpi .text-muted-foreground { color: oklch(1 0 0 / 0.75); }
+html[data-dash-style="special"] .dash-shell .dash-kpi .dash-kpi-value { color: oklch(1 0 0); }
+html[data-dash-style="special"] .dash-shell .dash-nav-active { border-radius: 0.75rem; box-shadow: 0 8px 20px -10px oklch(0.45 0.15 5 / 0.9); }
+.dash-swatch[data-style="special"] { background: linear-gradient(135deg, oklch(0.16 0.015 265), oklch(0.22 0.03 265)); }
+.dash-swatch[data-style="special"] > i:first-child { background: oklch(0.12 0.01 265); }
+.dash-swatch[data-style="special"] > i:last-child { background: oklch(0.45 0.15 5); }
+
+/* Riloyd Special viewing modes: Midnight (dark), Crystal (light), Warm ambient (eye comfort). */
+html[data-dash-style="special"][data-dash-theme="dark"]:has(.dash-shell), html[data-dash-style="special"][data-dash-theme="dark"] .dash-shell {
+  --background: #080B12; --card: #182334; --popover: #182334; --muted: #101827; --foreground: #F8FAFC; --card-foreground: #F8FAFC; --muted-foreground: #A8B4C5; --border: #243247; --primary: #8B1E3F; --ring: #C44D69;
+}
+html[data-dash-style="special"]:not([data-dash-theme="dark"]):not([data-dash-theme="comfort"]):has(.dash-shell), html[data-dash-style="special"]:not([data-dash-theme="dark"]):not([data-dash-theme="comfort"]) .dash-shell {
+  --background: #F5F7FA; --card: #FFFFFF; --popover: #FFFFFF; --muted: #EDF1F6; --foreground: #172033; --card-foreground: #172033; --muted-foreground: #64748B; --border: #DCE3EC; --accent: #F5E8ED; --primary: #8B1E3F;
+}
+html[data-dash-style="special"][data-dash-theme="comfort"]:has(.dash-shell), html[data-dash-style="special"][data-dash-theme="comfort"] .dash-shell {
+  --background: #F2EBDD; --card: #FAF5E9; --popover: #FAF5E9; --muted: #EEE5D6; --foreground: #40352C; --card-foreground: #40352C; --muted-foreground: #796D5E; --border: #D8CCB9; --accent: #EDE0DF; --primary: #81445A; --ring: #81445A;
+  --dash-side-bg: #3A3029; --dash-side-active: #81445A;
+}
+html[data-dash-style="special"]:not([data-dash-theme="dark"]) .dash-shell .dash-card { box-shadow: 0 10px 30px -22px color-mix(in oklab, var(--foreground) 40%, transparent); }
+html[data-dash-style="special"][data-dash-theme="comfort"] .dash-shell .dash-card { backdrop-filter: none; }
+html[data-dash-style="special"][data-dash-theme="comfort"] .dash-shell .dash-kpi { background: linear-gradient(135deg, #5A4638, #81445A); }
+html[data-dash-style="special"][data-dash-theme="comfort"] .dash-shell :nth-child(even of .dash-kpi) { background: linear-gradient(135deg, #4E4236, #66876E); }
+
+/* Keep financial cards readable and surfaces mode-consistent, without changing their dimensions. */
+html[data-dash-style="special"]:not([data-dash-theme="dark"]) .dash-shell .dash-kpi,
+html[data-dash-style="special"]:not([data-dash-theme="dark"]) .dash-shell :nth-child(even of .dash-kpi) { background: var(--card); color: var(--foreground); border-color: var(--border); box-shadow: 0 8px 18px -14px color-mix(in oklab, var(--foreground) 30%, transparent); }
+html[data-dash-style="special"]:not([data-dash-theme="dark"]) .dash-shell .dash-kpi :is(.text-muted-foreground,.dash-kpi-value) { color: var(--foreground); }
+html[data-dash-style="clay"][data-dash-theme="comfort"] .dash-shell { --clay-lavender: var(--card); --clay-mint: color-mix(in oklab,var(--card) 90%,var(--success)); --clay-peach: color-mix(in oklab,var(--card) 92%,var(--primary)); --clay-blue: var(--muted); }
+.dash-shell :is(.dash-card,.dash-kpi,.dash-tile) { min-width: 0; overflow-wrap: anywhere; }
+.dash-shell .dash-card .dash-card { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+.dash-shell :is(h1,h2,h3) { letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { .dash-shell :is(.dash-card,.dash-kpi,.dash-tile) { transition: none; animation: none; transform: none; } }

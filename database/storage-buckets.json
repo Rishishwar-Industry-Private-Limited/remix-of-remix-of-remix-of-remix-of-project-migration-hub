@@ -1,0 +1,145 @@
+[
+  {
+    "id": "country-logos",
+    "name": "country-logos",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "crm-docs",
+    "name": "crm-docs",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "customer-reports",
+    "name": "customer-reports",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "finance-proofs",
+    "name": "finance-proofs",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "hero-images",
+    "name": "hero-images",
+    "public": false,
+    "file_size_limit": 5242880,
+    "allowed_mime_types": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ]
+  },
+  {
+    "id": "hr-resumes",
+    "name": "hr-resumes",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "investment-documents",
+    "name": "investment-documents",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "letter-gard-files",
+    "name": "letter-gard-files",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "manpower-files",
+    "name": "manpower-files",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "marketing-assets",
+    "name": "marketing-assets",
+    "public": false,
+    "file_size_limit": 52428800,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "registration-documents",
+    "name": "registration-documents",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "request-files",
+    "name": "request-files",
+    "public": false,
+    "file_size_limit": 10485760,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "staff-library",
+    "name": "staff-library",
+    "public": false,
+    "file_size_limit": 52428800,
+    "allowed_mime_types": [
+      "image/*",
+      "video/*",
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "text/plain",
+      "text/csv"
+    ]
+  },
+  {
+    "id": "staff-photos",
+    "name": "staff-photos",
+    "public": false,
+    "file_size_limit": 3145728,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "venture-docs",
+    "name": "venture-docs",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  {
+    "id": "volunteer-kyc",
+    "name": "volunteer-kyc",
+    "public": false,
+    "file_size_limit": 5242880,
+    "allowed_mime_types": [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/pdf"
+    ]
+  },
+  {
+    "id": "volunteer-photos",
+    "name": "volunteer-photos",
+    "public": false,
+    "file_size_limit": 2097152,
+    "allowed_mime_types": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ]
+  }
+]

@@ -1,0 +1,1 @@
+- Staff WhatsApp numbers are verified by a hashed 6-digit code (`lib/whatsapp/verify.ts`, tested) in `DashboardShell` before any staff dashboard opens; Admin is exempt and nobody is blocked while no WhatsApp sender is connected, so setup can never lock the team out.

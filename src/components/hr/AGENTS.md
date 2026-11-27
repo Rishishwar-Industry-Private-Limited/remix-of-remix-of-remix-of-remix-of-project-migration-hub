@@ -1,0 +1,1 @@
+- Offer letters are full template HTML in `src/lib/hr/offer-templates/` with {{field}} blanks, filled by tested `lib/hr/offer-letter.ts` (salary breakup, words, escaping) and printed or downloaded as PDF from `hr/offer-letter-maker.tsx` (Hindi-capable fonts), so a new letter is a new HTML file + field list, not new screen code.

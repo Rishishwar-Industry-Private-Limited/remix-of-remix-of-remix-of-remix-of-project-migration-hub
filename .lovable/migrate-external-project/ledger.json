@@ -1,0 +1,104 @@
+{
+  "source": "code-archive",
+  "archive": "remix-of-remix-of-remix-of-remix-of-remix-of-project-migration-hub-main.zip",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "TanStack Start v1 app (97 routes, components, lib, assets, public, styles)",
+      "outcome": "migrate",
+      "status": "migrated",
+      "next_action": "Typecheck and preview verification blocked until the 227-table schema is applied so generated database types match the app"
+    },
+    {
+      "capability": "schema",
+      "source": "database/lovable-cloud-fresh-setup.sql (227 public tables, 462 functions, RLS, grants) + database/seed.sql",
+      "outcome": "migrate",
+      "status": "blocked",
+      "next_action": "database/lovable-cloud-fresh-setup.sql is 2.1 MB (20,193 lines); the migration tool only accepts inline SQL strings and sandbox psql runs as a read-only role. Apply database/lovable-cloud-fresh-setup.sql and database/seed.sql (or split by module) to complete schema setup."
+    },
+    {
+      "capability": "records",
+      "source": "No record export attached in archive",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Request CSV or JSON table exports from the user after preview"
+    },
+    {
+      "capability": "auth_identities",
+      "source": "Lovable Cloud Auth (email/password + Google + Sign in with Lovable); no user export attached",
+      "outcome": "migrate",
+      "status": "partial",
+      "next_action": "Email/password, Google, and Sign in with Lovable are enabled in Lovable Cloud; user export is still pending for first-login email verification and password setup"
+    },
+    {
+      "capability": "authorization",
+      "source": "RLS policies, user_roles, staff_profiles, department_staff, signup approval flows",
+      "outcome": "migrate",
+      "status": "blocked",
+      "next_action": "Applied together with database/lovable-cloud-fresh-setup.sql"
+    },
+    {
+      "capability": "uploaded_file_bytes",
+      "source": "17 private storage buckets in database/storage-buckets.json; no uploaded file bytes in archive",
+      "outcome": "migrate",
+      "status": "partial",
+      "next_action": "All 17 private storage buckets created in Lovable Cloud; existing uploaded files were not in the archive and must be migrated separately"
+    },
+    {
+      "capability": "external_providers",
+      "source": "Zoho Billing, Meta Leads/Social, LinkedIn OAuth, WhatsApp, Resend email, Google Sheets/Drive, Lovable AI Gateway",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Preserve all integration routes and code; configure required secrets when ready for live verification"
+    },
+    {
+      "capability": "public_endpoints",
+      "source": "21 routes under src/routes/api/public/* (webhooks, OAuth callbacks, scheduled job endpoints, public tools)",
+      "outcome": "preserve",
+      "status": "migrated",
+      "next_action": "Copied all 21 public API routes; live verification pending schema and secrets"
+    },
+    {
+      "capability": "callbacks",
+      "source": "/api/public/social/oauth/linkedin, /api/public/social/oauth/meta",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Update OAuth redirect URIs in Meta and LinkedIn dashboards after publish"
+    },
+    {
+      "capability": "webhooks",
+      "source": "/api/public/payments/zoho-billing, /api/public/meta-leads, /api/public/social/meta-webhook, /api/public/whatsapp/webhook",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Update webhook URLs in Zoho, Meta, and WhatsApp dashboards after publish"
+    },
+    {
+      "capability": "schedules",
+      "source": "10 job endpoints under src/routes/api/public/jobs/*",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Configure managed HTTP schedules in Lovable Cloud after deployment"
+    },
+    {
+      "capability": "secrets",
+      "source": "RESEND_API_KEY, RECEIPT_FROM_EMAIL, ZOHO_BILLING_WEBHOOK_KEY, META_APP_SECRET, META_PAGE_ACCESS_TOKEN, META_VERIFY_TOKEN, GOOGLE_SHEETS_API_KEY, GOOGLE_DRIVE_API_KEY, EDUCATION_SHEET_ID, RILOYD_DRIVE_FOLDER_ID",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Request required external provider keys securely in chat when ready for live verification"
+    },
+    {
+      "capability": "cutover",
+      "source": "Domain, OAuth callbacks, webhook URLs, scheduled jobs",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Update external provider webhook/callback URLs to the published Lovable app URL"
+    },
+    {
+      "capability": "verification",
+      "source": "Build, routes, client runtime, database schema",
+      "outcome": "migrate",
+      "status": "blocked",
+      "next_action": "Build currently reports missing generated database types because the 2.1 MB schema could not be applied inline; verify build and preview once schema is applied"
+    }
+  ]
+}

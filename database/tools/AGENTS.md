@@ -1,0 +1,3 @@
+- Generate all current SQL setup companions from the same exported catalog through `generate.py`; keep seed data and storage provisioning separate so refreshing structure never changes application records or keys.
+- Run `validate.py` only against its disposable local cluster with explicit connection overrides; never reuse managed database connection settings for destructive reset/replay tests.
+- Reject redacted catalog definitions before generating setup files, because export placeholders can compile into broken form checks.

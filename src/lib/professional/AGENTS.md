@@ -1,0 +1,2 @@
+- Mentor profiles use caller-owned RLS rows; public discovery exposes only published professional fields, never account contacts, and verification remains admin-controlled.
+- Startup pitch PDFs are generated in the browser and saved into the existing private venture document vault so ownership and document review remain shared with uploaded files.

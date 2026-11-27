@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.letter_gard_receive(_id uuid,_letter jsonb,_delivery jsonb) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE lid uuid; BEGIN IF _letter->>'direction' IS DISTINCT FROM 'incoming' THEN RAISE EXCEPTION 'Receiving form only'; END IF; lid:=public.letter_gard_save(_id,_letter); PERFORM public.letter_gard_record_delivery(lid,_delivery); RETURN lid; END; $$;
+REVOKE ALL ON FUNCTION public.letter_gard_receive(uuid,jsonb,jsonb) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.letter_gard_receive(uuid,jsonb,jsonb) TO authenticated,service_role;
