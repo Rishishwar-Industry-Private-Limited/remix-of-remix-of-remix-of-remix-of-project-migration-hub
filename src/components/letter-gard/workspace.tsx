@@ -38,6 +38,7 @@ import { LetterApproval } from "./approval";
 import { SendLetter } from "./send-letter";
 import { CompanyProfileEditor } from "./company-profile";
 import { SignatureStudio } from "./signature-studio";
+import { DeliveryFields, deliveryFormData } from "./delivery-records";
 import { canReplaceLetter } from "@/lib/letter-gard/issue-policy";
 import { downloadLetterDocx } from "@/lib/letter-gard/docx-browser";
 import { Copy, Trash2 } from "lucide-react";
@@ -509,17 +510,28 @@ export function LetterGard({ view }: { view?: LetterTab } = {}) {
               className="space-y-4"
               onSubmit={async (e) => {
                 e.preventDefault();
-                const { signatory_id: chosen, ...payload } = Object.fromEntries(new FormData(e.currentTarget).entries());
+                const formData = new FormData(e.currentTarget);
+                const isNewIncoming = !edit && tab === "incoming";
+                const entries = Object.fromEntries(
+                  Array.from(formData.entries()).filter(([k]) => !k.startsWith("delivery_")),
+                );
+                const { signatory_id: chosen, ...payload } = entries;
                 try {
+                  const receivingData = isNewIncoming ? deliveryFormData(formData) : null;
                   await mutation.mutateAsync(async () => {
                     const id = await letterRpc<string>("letter_gard_save", { _id: edit?.id ?? null, _data: payload });
+                    if (isNewIncoming && id && receivingData) {
+                      await letterRpc("letter_gard_record_delivery", { _id: id, _data: receivingData });
+                    }
                     const next = typeof chosen === "string" && chosen ? chosen : null;
                     if (data.admin && (id || edit?.id) && next !== (edit?.signatory_id ?? null))
                       await letterRpc("letter_gard_set_signatory", { _id: id || edit?.id, _signatory: next });
                   });
                   setEditing(null);
-                } catch {
-                  /* keep entered form */
+                } catch (err) {
+                  if (err instanceof Error && err.name === "ZodError") {
+                    toast.error("Please fill all required receiving details");
+                  }
                 }
               }}
             >
@@ -592,11 +604,16 @@ export function LetterGard({ view }: { view?: LetterTab } = {}) {
                   required
                 />
               </div>
+              {!edit && tab === "incoming" && (
+                <DeliveryFields incoming handler={data.current_user?.name ?? ""} />
+              )}
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setEditing(null)}>
                   Cancel
                 </Button>
-                <Button disabled={mutation.isPending}>Save draft</Button>
+                <Button disabled={mutation.isPending}>
+                  {!edit && tab === "incoming" ? "Save & generate receipt slip" : "Save draft"}
+                </Button>
               </div>
             </form>
           )}
