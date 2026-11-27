@@ -1247,3 +1247,12 @@ html[data-dash-style="clay"][data-dash-theme="comfort"] .dash-shell { --clay-lav
 .dash-shell .dash-card .dash-card { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
 .dash-shell :is(h1,h2,h3) { letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .dash-shell :is(.dash-card,.dash-kpi,.dash-tile) { transition: none; animation: none; transform: none; } }
+
+/* Mobile-friendly data tables across all internal dashboards */
+.dash-shell { overflow-x: clip; }
+.dash-shell :has(> table) { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+@media (max-width: 767px) {
+  .dash-shell table { font-size: 0.8125rem; }
+  .dash-shell table th { white-space: nowrap; padding: 0.5rem 0.625rem; }
+  .dash-shell table td { padding: 0.5rem 0.625rem; }
+}
