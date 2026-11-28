@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({ track: vi.fn(), pdf: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
 vi.mock('@/lib/applications/tracker.functions', () => ({ trackApplication: mocks.track }));
+vi.mock('@/lib/exam/scholarship.functions', () => ({ applicantScholarshipLetter: vi.fn().mockResolvedValue({ status: 'none', letter: null }) }));
 vi.mock('@/lib/receipt-pdf', () => ({ receiptPdf: mocks.pdf }));
 afterEach(() => { cleanup(); mocks.track.mockReset(); mocks.pdf.mockReset(); });
 

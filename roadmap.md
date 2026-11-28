@@ -1,8 +1,8 @@
 # Exam Panel Integration Roadmap
 
 ## Education applicant test login — 28 November 2026
-- [ ] Create one isolated, clearly marked Education test applicant; preserve real records and numbering; use existing acknowledgement + mobile login.
-- [ ] Verify login, matching Class 4 mock/final availability and instructions without consuming the user’s attempts.
+- [x] Create one isolated, clearly marked, zero-fee Education test applicant through migration; no real payment, receipt, CRM lead or numbering generated; existing acknowledgement + mobile login reused. Keep this user-requested dummy for their device trial.
+- [x] Browser verified wrong mobile rejected, correct login, Class 4 mock/final availability, no receipt and consent-gated mock instructions; zero exam sessions/results created, both attempts remain unused; no browser errors.
 - [ ] Form creation/editing, stage/department/evaluator routing, My Juries and expanded Admin/startup/investor/mentor powers: held until the user is asked and approves the next scope; no Education jury/pitch workflow now.
 
 
