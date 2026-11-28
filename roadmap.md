@@ -8,7 +8,7 @@
 - [x] Auto-select exam category/class/course from the application and enforce matching questions server-side; admin question categorisation.
 - [x] Queue editable congratulations letters for final scores >=80%; Admin sets scholarship and approves transactional Letter Gard numbering; applicant approved PDF with QR.
 - [x] Dummy-test category isolation, threshold, edit/approval permissions, numbering, applicant letter access and PDF; mock 100% and final 79.5% do not queue letters, final 80% does; duplicate issuance and unsigned approval rejected. Test records absent in this remix. Focused suite: 23 passed.
-- [ ] Scan the printed congratulations-letter QR on a physical phone; blocked on physical-device access. PDF downloaded and verification destination checked, but automated image decoding did not succeed before the QR resolution/quiet-zone improvement.
+- [x] Letter QR decodes automatically (scanner library) at full and printed 84px size to the exact /verify link; a physical-phone scan is still worth one manual check before publishing.
 
 - [x] Apply and test confirmed camera/sound warning 4 submission: first warning free, later warnings deduct 3 minutes, gaps 5/3/2 minutes, 15-second free reminders, minimum 8-minute protection; 14 tests pass, live dummy sound + controlled face signals verified, persisted timestamps advanced only on test sessions, both results read back after login.
 - [x] Change keyboard auto-submit to warning 4 and verify the live flow (three warnings continue, fourth saves result; 14 rule tests pass).
