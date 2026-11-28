@@ -2630,6 +2630,64 @@ export type Database = {
         }
         Relationships: []
       }
+      exam_scholarship_letters: {
+        Row: {
+          applicant_details: Json
+          candidate_id: string
+          content: string
+          created_at: string
+          id: string
+          letter_id: string | null
+          result_id: string
+          scholarship_terms: string
+          title: string
+        }
+        Insert: {
+          applicant_details: Json
+          candidate_id: string
+          content: string
+          created_at?: string
+          id?: string
+          letter_id?: string | null
+          result_id: string
+          scholarship_terms?: string
+          title?: string
+        }
+        Update: {
+          applicant_details?: Json
+          candidate_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          letter_id?: string | null
+          result_id?: string
+          scholarship_terms?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_scholarship_letters_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "education_support_registrations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_scholarship_letters_letter_id_fkey"
+            columns: ["letter_id"]
+            isOneToOne: true
+            referencedRelation: "letter_gard_letters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_scholarship_letters_result_id_fkey"
+            columns: ["result_id"]
+            isOneToOne: true
+            referencedRelation: "practice_exam_results"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_sessions: {
         Row: {
           answer_key: Json
@@ -12120,6 +12178,16 @@ export type Database = {
       exam_record_signal: {
         Args: { _event: string; _kind: string; _note: string; _session: string }
         Returns: Json
+      }
+      exam_save_scholarship_letter: {
+        Args: {
+          _approve?: boolean
+          _content: string
+          _id: string
+          _terms: string
+          _title: string
+        }
+        Returns: string
       }
       fin_access: { Args: { _scope?: string }; Returns: boolean }
       fin_account_balances: {

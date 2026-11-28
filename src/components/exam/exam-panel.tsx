@@ -370,7 +370,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
               RILOYD Online Examination · {mode === "mock" ? "Mock Exam" : "Final Exam"}
             </p>
             <p className="text-sm font-semibold">
-              {candidate.studentName} <span className="opacity-70">({candidate.reference})</span>
+              {candidate.studentName} · {candidate.examCategory.label} <span className="opacity-70">({candidate.reference})</span>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

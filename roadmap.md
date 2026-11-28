@@ -1,5 +1,9 @@
 # Exam Panel Integration Roadmap
 
+- [ ] Auto-select exam category/class/course from the application and enforce matching questions server-side; admin question categorisation.
+- [ ] Queue editable congratulations letters for final scores >=80%; Admin sets scholarship and approves transactional Letter Gard numbering; applicant approved PDF with QR.
+- [ ] Dummy-test category isolation, threshold, edit/approval permissions, numbering, applicant letter access and PDF.
+
 - [x] Apply and test confirmed camera/sound warning 4 submission: first warning free, later warnings deduct 3 minutes, gaps 5/3/2 minutes, 15-second free reminders, minimum 8-minute protection; 14 tests pass, live dummy sound + controlled face signals verified, persisted timestamps advanced only on test sessions, both results read back after login.
 - [x] Change keyboard auto-submit to warning 4 and verify the live flow (three warnings continue, fourth saves result; 14 rule tests pass).
 - [x] Recommend next step after remix: finish warning policy and test camera/mic using a dummy applicant before publishing.

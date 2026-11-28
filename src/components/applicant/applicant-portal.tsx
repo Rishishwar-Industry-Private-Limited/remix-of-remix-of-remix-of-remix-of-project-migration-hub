@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { TrackResultView } from "@/components/support/status-tracker";
 import { trackApplication, type TrackResult } from "@/lib/applications/tracker.functions";
 
+import { ApplicantScholarshipLetter } from "./scholarship-letter";
+
 const REF_KEY = "riloyd-applicant-reference";
 const money = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(n);
 const tone: Record<TrackResult["payment"]["state"], string> = {
@@ -79,6 +81,7 @@ export function ApplicantPortal({ initialReference = "" }: { initialReference?: 
           </div>
         </div>
 
+        <p className="text-sm font-semibold">{result.exam.category.label} · Applied for: {result.exam.category.applicationType} · {result.exam.category.sector}</p>
         {!result.exam.paymentVerified ? (
           <div className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
             <Lock className="mt-0.5 size-4 shrink-0" />
@@ -120,6 +123,7 @@ export function ApplicantPortal({ initialReference = "" }: { initialReference?: 
             })}
           </div>
         )}
+        {result.exam.paymentVerified && <ApplicantScholarshipLetter token={result.exam.token} />}
       </section>
     )}
     <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-5 text-sm"><LifeBuoy className="size-5 text-primary" aria-hidden="true" /><span className="flex-1">Question about your application?</span><Button asChild variant="outline"><Link to="/help" hash="support-ticket">Raise a support ticket</Link></Button></section>

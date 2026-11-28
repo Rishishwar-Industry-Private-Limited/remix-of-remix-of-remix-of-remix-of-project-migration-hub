@@ -14,6 +14,7 @@ export type TrackResult = {
   receipt: ApplicantReceipt | null;
   /** Education Support applicants: exam portal access (payment-verified only) & saved Mock/Final results. */
   exam?: {
+    category: ReturnType<typeof import("@/lib/exam/scholarship").applicationExam>;
     token: string;
     paymentVerified: boolean;
     mockResult: SavedExamSummary | null;
@@ -77,7 +78,7 @@ export const trackApplication = createServerFn({ method: "POST" })
         steps: trackerProgress({ paymentNeeded: paid, paid: p?.paid ?? false, paymentSent: p?.sent ?? false, shortlisted, rejected }) };
     }
 
-    const { data: edu } = await db.from("education_support_registrations").select("id, ack_number, registration_id, student_name, mobile, whatsapp, guardian_mobile, payment_status, payment_reference, payment_bank_reference, payment_reference_at, registration_fee, status, created_at").or(`ack_number.eq.${ref},registration_id.eq.${ref}`).limit(1).maybeSingle();
+    const { data: edu } = await db.from("education_support_registrations").select("id, ack_number, registration_id, student_name, mobile, whatsapp, guardian_mobile, payment_status, payment_reference, payment_bank_reference, payment_reference_at, registration_fee, status, created_at, student_category, current_class, course_name, education_sector, application_type").or(`ack_number.eq.${ref},registration_id.eq.${ref}`).limit(1).maybeSingle();
     if (edu) {
       if (![edu.mobile, edu.whatsapp, edu.guardian_mobile].some(m => phoneMatches(m, data.phone))) throw new Error(NOT_FOUND);
       const eduRef = edu.ack_number ?? edu.registration_id ?? ref; const eduPay = scholarshipPayment(edu.payment_status, edu.registration_fee);
@@ -109,6 +110,7 @@ export const trackApplication = createServerFn({ method: "POST" })
       return { reference: eduRef, programme: "Education Support (Scholarship)", firstName: first(edu.student_name), submittedOn: edu.created_at, jury: [],
         payment: eduPay, receipt: applicantReceipt({ reference: eduRef, programme: "Education Support (Scholarship)", name: edu.student_name, payment: eduPay, transactionId: edu.payment_reference, utr: edu.payment_bank_reference, paidOn: edu.payment_reference_at ?? edu.created_at }),
         exam: {
+          category: (await import("@/lib/exam/scholarship")).applicationExam(edu),
           token: examToken,
           paymentVerified: edu.payment_status === "paid",
           mockResult: summaries.find((s) => s.exam_mode === "mock") ?? null,

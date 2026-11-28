@@ -13,6 +13,8 @@ import {
   adminListExamAttempts, adminListExamQuestions,
 } from "@/lib/exam/admin-exam.functions";
 
+import { ScholarshipLetters } from "./scholarship-letters";
+
 const SAMPLE_CSV = `topic,subject,question_en,question_hi,opt1,opt2,opt3,opt4,correct_option,source,rationale
 gk,General Knowledge,"Which planet is known as the Red Planet?","किस ग्रह को लाल ग्रह कहा जाता है?","Venus","Mars","Jupiter","Saturn",1,"NCERT","Mars appears red due to iron oxide."
 indian-history,History,"Who wrote Arthashastra?","अर्थशास्त्र किसने लिखा?","Kalidasa","Chanakya","Banabhatta","Aryabhata",1,"NCERT","Chanakya (Kautilya) authored Arthashastra."`;
@@ -24,12 +26,14 @@ export function ExamAdmin() {
   const listAttemptsFn = useServerFn(adminListExamAttempts);
   const proofUrlFn = useServerFn(adminGetProctoringProofUrl);
 
-  const [tab, setTab] = useState<"questions" | "bulk" | "attempts">("questions");
+  const [tab, setTab] = useState<"questions" | "bulk" | "attempts" | "letters">("questions");
   const [loading, setLoading] = useState(true);
   const [questions, setQuestions] = useState<Awaited<ReturnType<typeof listQFn>>["rows"]>([]);
   const [blueprintCounts, setBlueprintCounts] = useState<Awaited<ReturnType<typeof listQFn>>["blueprintCounts"]>([]);
   const [attempts, setAttempts] = useState<Awaited<ReturnType<typeof listAttemptsFn>>["rows"]>([]);
 
+  const [category, setCategory] = useState<"school" | "ug" | "pg" | "diploma" | "competitive">("school");
+  const [level, setLevel] = useState("4");
   const [topic, setTopic] = useState<QuestionTopic>("syllabus");
   const [subject, setSubject] = useState("Mathematics");
   const [qEn, setQEn] = useState("");
@@ -68,7 +72,7 @@ export function ExamAdmin() {
       await bulkInsertFn({
         data: {
           items: [{
-            topic, subject: subject.trim() || "General", question_en: qEn.trim(), question_hi: qHi.trim() || qEn.trim(),
+            category, level, topic, subject: subject.trim() || "General", question_en: qEn.trim(), question_hi: qHi.trim() || qEn.trim(),
             options_en: [opts[0].trim(), opts[1].trim(), opts[2].trim(), opts[3].trim()],
             options_hi: [opts[0].trim(), opts[1].trim(), opts[2].trim(), opts[3].trim()],
             correct_option: correctOpt, source: source.trim(), rationale: rationale.trim(),
@@ -91,7 +95,7 @@ export function ExamAdmin() {
     if (!parsed.items.length) { toast.error("No valid questions found"); return; }
     setBulkBusy(true);
     try {
-      const res = await bulkInsertFn({ data: { items: parsed.items } });
+      const res = await bulkInsertFn({ data: { items: parsed.items.map(item => ({ ...item, category, level })) } });
       toast.success(`Imported ${res.inserted} questions into exam bank`);
       setBulkText("");
       setTab("questions");
@@ -122,12 +126,15 @@ export function ExamAdmin() {
           <p className="text-xs text-muted-foreground">50-question paper blueprint · Single & Bulk question bank · Candidate attempts & proctoring proof</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant={tab === "letters" ? "default" : "outline"} onClick={() => setTab("letters")}>Scholarship Letters</Button>
           <Button size="sm" variant={tab === "questions" ? "default" : "outline"} onClick={() => setTab("questions")}>Question Bank ({questions.length})</Button>
           <Button size="sm" variant={tab === "bulk" ? "default" : "outline"} onClick={() => setTab("bulk")}><Upload className="size-4" /> Bulk Add Questions</Button>
           <Button size="sm" variant={tab === "attempts" ? "default" : "outline"} onClick={() => setTab("attempts")}>Attempts & Proof ({attempts.length})</Button>
         </div>
       </div>
 
+      {tab === "letters" && <ScholarshipLetters />}
+      {(tab === "questions" || tab === "bulk") && <div className="grid gap-3 sm:grid-cols-2"><div><Label htmlFor="bank-category">Exam Category</Label><select id="bank-category" value={category} onChange={e => setCategory(e.target.value as typeof category)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">{["school", "ug", "pg", "diploma", "competitive"].map(c => <option key={c} value={c}>{c}</option>)}</select></div><div><Label htmlFor="bank-level">Registered class / course</Label><Input id="bank-level" value={level} onChange={e => setLevel(e.target.value)} /></div></div>}
       <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         {paperBlueprint.map((bp) => {
           const row = blueprintCounts.find((b) => b.topic === bp.topic);
@@ -174,10 +181,11 @@ export function ExamAdmin() {
 
           <div className="rounded-2xl border border-border bg-card">
             <Table>
-              <TableHeader><TableRow><TableHead>Topic</TableHead><TableHead>Subject</TableHead><TableHead>Question</TableHead><TableHead>Ans</TableHead><TableHead /></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Category</TableHead><TableHead>Topic</TableHead><TableHead>Subject</TableHead><TableHead>Question</TableHead><TableHead>Ans</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {questions.map((q) => (
                   <TableRow key={q.id}>
+                    <TableCell>{q.category} · {q.level}</TableCell>
                     <TableCell className="font-mono text-xs">{q.topic}</TableCell>
                     <TableCell>{q.subject}</TableCell>
                     <TableCell className="max-w-md truncate">{q.question_en}</TableCell>

@@ -21,12 +21,13 @@ export async function verifyExamToken(token: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("education_support_registrations")
-    .select("id, ack_number, registration_id, student_name, payment_status, status")
+    .select("id, ack_number, registration_id, student_name, payment_status, status, student_category, current_class, course_name, education_sector, application_type")
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
   return {
     id: data.id,
+    application: data,
     reference: data.ack_number ?? data.registration_id ?? "",
     studentName: data.student_name ?? "Applicant",
     paymentVerified: paymentAllowsExam(data.payment_status),

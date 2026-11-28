@@ -20,6 +20,7 @@ export type SavedExamSummary = {
 };
 
 export type CandidateExamState = {
+  examCategory: ReturnType<typeof import("./scholarship").applicationExam>;
   candidateId: string;
   reference: string;
   studentName: string;
@@ -64,6 +65,7 @@ export const getCandidateExamDashboard = createServerFn({ method: "POST" })
     return {
       error: null,
       state: {
+        examCategory: (await import("./scholarship")).applicationExam(candidate.application),
         candidateId: candidate.id,
         reference: candidate.reference,
         studentName: candidate.studentName,
@@ -119,6 +121,8 @@ export const loadExamPaper = createServerFn({ method: "POST" })
       .from("exam_question_bank")
       .select("id, topic, subject, question_en, question_hi, options_en, options_hi, correct_option, source, rationale")
       .eq("review_status", "approved")
+      .eq("category", candidate.application.student_category)
+      .eq("level", candidate.application.student_category === "school" ? candidate.application.current_class ?? "" : candidate.application.course_name ?? "")
       .limit(500);
 
     const { data: prior } = await supabaseAdmin.from("exam_sessions").select("*").eq("candidate_id", candidate.id).eq("exam_mode", data.mode).maybeSingle();
@@ -142,7 +146,7 @@ export const loadExamPaper = createServerFn({ method: "POST" })
     }));
 
     const { practiceQuestions } = await import("./practice-questions.server");
-    const fallbackPool: ExamQuestionItem[] = practiceQuestions.map((q) => ({
+    const fallbackPool: ExamQuestionItem[] = (candidate.application.student_category === "school" && ["9", "10"].includes(candidate.application.current_class ?? "") ? practiceQuestions : []).map((q) => ({
       id: `std:${q.id}`,
       topic: q.topic,
       subject: q.subject,
@@ -166,6 +170,7 @@ export const loadExamPaper = createServerFn({ method: "POST" })
       }
     }
 
+    if (selected.length !== EXAM_RULES.questions) return { error: "Your registered category paper is not ready yet. Please contact the exam administrator.", questions: [] };
     const publicQuestions = shuffle(selected).map(({ id, topic, subject, text, hindi, options_en, options_hi }) => ({ id, topic, subject, text, hindi, options_en, options_hi }));
     const answerKey = selected.map((q) => ({ id: q.id, topic: q.topic, correct: q.correct }));
     const { data: session, error: sessionError } = await supabaseAdmin.from("exam_sessions").insert({ candidate_id: candidate.id, exam_mode: data.mode, questions: publicQuestions, answer_key: answerKey }).select("*").single();

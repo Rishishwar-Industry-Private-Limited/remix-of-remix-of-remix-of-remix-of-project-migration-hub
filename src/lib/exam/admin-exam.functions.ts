@@ -11,6 +11,8 @@ async function assertAdmin(context: { supabase: SupabaseClient<Database>; userId
 }
 
 const questionInputSchema = z.object({
+  category: z.enum(["school", "ug", "pg", "diploma", "competitive"]),
+  level: z.string().trim().min(1).max(120),
   topic: z.string().refine((v) => VALID_TOPICS.has(v), "Invalid blueprint topic"),
   subject: z.string().min(1).max(80),
   question_en: z.string().min(3).max(1000),
@@ -29,7 +31,7 @@ export const adminListExamQuestions = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("exam_question_bank")
-      .select("id, question_code, topic, subject, question_en, question_hi, options_en, options_hi, correct_option, source, rationale, review_status, created_at")
+      .select("id, question_code, category, level, topic, subject, question_en, question_hi, options_en, options_hi, correct_option, source, rationale, review_status, created_at")
       .order("created_at", { ascending: false })
       .limit(500);
     if (error) throw new Error(error.message);
@@ -51,8 +53,8 @@ export const adminBulkInsertQuestions = createServerFn({ method: "POST" })
     const stamp = Date.now().toString(36).toUpperCase();
     const payload = data.items.map((item, idx) => ({
       question_code: `Q-${stamp}-${String(idx + 1).padStart(3, "0")}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`,
-      category: "school",
-      level: "9-10",
+      category: item.category,
+      level: item.level,
       topic: item.topic,
       subject: item.subject,
       question_en: item.question_en,
