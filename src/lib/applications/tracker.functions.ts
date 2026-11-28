@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { applicantReceipt, phoneMatches, scholarshipPayment, summarisePayments, trackerInputSchema, trackerProgress, type ApplicantReceipt, type PaymentRow, type PaymentSummary, type TrackerStep } from "./tracker";
 import { pitchRounds, pitchStatus, roundResult, type PitchScore } from "@/lib/ventures/pitch";
-import { createExamToken, type SavedExamSummary } from "@/lib/exam/exam.functions";
+import { type SavedExamSummary } from "@/lib/exam/exam.functions";
 
 export type TrackResult = {
   reference: string; programme: string; firstName: string; submittedOn: string;
@@ -81,6 +81,7 @@ export const trackApplication = createServerFn({ method: "POST" })
     if (edu) {
       if (![edu.mobile, edu.whatsapp, edu.guardian_mobile].some(m => phoneMatches(m, data.phone))) throw new Error(NOT_FOUND);
       const eduRef = edu.ack_number ?? edu.registration_id ?? ref; const eduPay = scholarshipPayment(edu.payment_status, edu.registration_fee);
+      const { createExamToken } = await import("@/lib/exam/session.server");
       const examToken = await createExamToken(edu.id);
       const { data: examRows } = await db
         .from("practice_exam_results")

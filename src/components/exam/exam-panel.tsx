@@ -11,7 +11,7 @@ import {
   type ExamMode, type ExamTheme,
 } from "@/lib/exam/rules";
 import {
-  loadExamPaper, submitExamAttempt, uploadProctoringEvidence,
+  loadExamPaper, submitExamAttempt, uploadProctoringEvidence, recordExamSignal,
   type CandidateExamState, type PublicExamQuestion, type SavedExamSummary,
 } from "@/lib/exam/exam.functions";
 
@@ -69,6 +69,7 @@ function LiveCameraPreview({ stream, compact = false }: { stream: MediaStream | 
 }
 
 export function ExamPanel({ token, mode, candidate }: { token: string; mode: ExamMode; candidate: CandidateExamState }) {
+  const signalFn = useServerFn(recordExamSignal);
   const loadPaperFn = useServerFn(loadExamPaper);
   const submitFn = useServerFn(submitExamAttempt);
   const uploadEvidenceFn = useServerFn(uploadProctoringEvidence);
@@ -96,7 +97,10 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
   const [soundWarnings, setSoundWarnings] = useState(0);
   const [proofAlert, setProofAlert] = useState<ProofAlert | null>(null);
 
-  const sessionIdRef = useRef(crypto.randomUUID());
+  const sessionIdRef = useRef("");
+  const pendingProofs = useRef<Promise<unknown>[]>([]);
+  const signalBusy = useRef(false);
+  const failedSubmission = useRef<{ auto: boolean; reason: string } | null>(null);
   const evidenceLogRef = useRef<{ kind: "photo" | "faces" | "sound" | "mic-sample" | "key"; path?: string; note: string; at: string }[]>([]);
   const submittedRef = useRef(false);
   const answersRef = useRef(answers);
@@ -110,6 +114,9 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
       submittedRef.current = true;
       setSubmitting(true);
       if (alertOverride) setProofAlert(alertOverride);
+      failedSubmission.current = { auto: autoSubmitted, reason };
+      await Promise.allSettled(pendingProofs.current);
+      try {
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
       const elapsed = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
       const ansList = Object.entries(answersRef.current).map(([questionId, selectedOption]) => ({ questionId, selectedOption }));
@@ -134,15 +141,28 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
         setResult(res.result);
         setStep("result");
       } else {
-        setPaperError(res.error ?? "Could not save exam result.");
+        submittedRef.current = false;
+        setPaperError(res.error ?? "Could not save exam result. Retry submission below.");
+      }
+      } catch {
+        setSubmitting(false); submittedRef.current = false;
+        setPaperError("Connection interrupted. Retry saving your result below.");
       }
     },
     [lang, mode, startedAt, submitFn, token],
   );
 
   const handleProctorViolation = useCallback(
-    (ev: ProctorEvent) => {
-      if (submittedRef.current || step !== "active") return;
+    async (ev: ProctorEvent) => {
+      if (submittedRef.current || step !== "active" || signalBusy.current) return;
+      signalBusy.current = true;
+      let recorded;
+      try {
+        recorded = await signalFn({ data: { token, sessionId: sessionIdRef.current, eventId: crypto.randomUUID(), kind: ev.reason, note: ev.reason === "faces" ? "Camera face interruption" : ev.reason === "sound" ? "Microphone sound interruption" : "Camera or microphone monitoring stopped" } });
+        setDeadline(new Date(recorded.deadline).getTime());
+        setFaceWarnings(recorded.faceWarnings); setSoundWarnings(recorded.soundWarnings);
+      } catch { setPaperError("Warning could not sync. Please keep this page open."); signalBusy.current = false; return; }
+      signalBusy.current = false;
       if (ev.reason === "device") {
         void finishExam(true, "Camera or microphone monitoring stopped.", {
           title: "Exam Auto-Submitted",
@@ -154,25 +174,23 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
 
       // Upload proof privately in background
       if (ev.photoBase64) {
-        void uploadEvidenceFn({
+        pendingProofs.current.push(uploadEvidenceFn({
           data: { token, sessionId: sessionIdRef.current, kind: ev.reason, mime: "image/jpeg", base64: ev.photoBase64 },
         }).then((u) => {
           if (u.ok) evidenceLogRef.current.push({ kind: ev.reason === "faces" ? "faces" : "sound", path: u.path, note: `${ev.reason} snapshot`, at: ev.at });
-        });
+        }));
       }
       if (ev.audioBase64 && ev.audioMime) {
-        void uploadEvidenceFn({
+        pendingProofs.current.push(uploadEvidenceFn({
           data: { token, sessionId: sessionIdRef.current, kind: "sound", mime: ev.audioMime, base64: ev.audioBase64 },
         }).then((u) => {
           if (u.ok) evidenceLogRef.current.push({ kind: "sound", path: u.path, note: "Audio recording captured", at: ev.at });
-        });
+        }));
       }
 
       if (ev.reason === "faces") {
-        const outcome = proctorViolationOutcome(faceWarnings);
-        setFaceWarnings(outcome.count);
+        const outcome = { action: recorded.action };
         if (outcome.action === "warn-penalty") {
-          setDeadline((d) => penalisedDeadline(d));
           setProofAlert({
             title: "Warning 1/2: Another Person Detected (-5 Min Penalty)",
             message: "कैमरे में आपके अलावा कोई अन्य व्यक्ति दिखा है। आपके समय में से 5 मिनट की कटौती की गई है। दूसरी बार ऐसा होने पर परीक्षा तुरंत स्वतः सबमिट हो जाएगी।",
@@ -191,10 +209,8 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
       }
 
       if (ev.reason === "sound") {
-        const outcome = proctorViolationOutcome(soundWarnings);
-        setSoundWarnings(outcome.count);
+        const outcome = { action: recorded.action };
         if (outcome.action === "warn-penalty") {
-          setDeadline((d) => penalisedDeadline(d));
           setProofAlert({
             title: "Warning 1/2: Sound / Voice Detected (-5 Min Penalty)",
             message: "माइक पर बाहरी आवाज़ / बातचीत रिकॉर्ड हुई है। 5 मिनट की कटौती की गई है। नीचे ऑडियो रिकॉर्डिंग प्रमाण के रूप में उपलब्ध है। अगली बार परीक्षा स्वतः सबमिट हो जाएगी।",
@@ -213,21 +229,23 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
         }
       }
     },
-    [faceWarnings, finishExam, soundWarnings, step, token, uploadEvidenceFn],
+    [finishExam, signalFn, step, token, uploadEvidenceFn],
   );
 
   const handleAutoCapture = useCallback(
     (base64: string) => {
-      void uploadEvidenceFn({
+      pendingProofs.current.push(uploadEvidenceFn({
         data: { token, sessionId: sessionIdRef.current, kind: "photo", mime: "image/jpeg", base64 },
       }).then((u) => {
         if (u.ok) evidenceLogRef.current.push({ kind: "photo", path: u.path, note: "Periodic auto-capture", at: new Date().toISOString() });
-      });
+      }));
     },
     [token, uploadEvidenceFn],
   );
 
-  const proctor = useExamProctoring(step === "active", handleProctorViolation, handleAutoCapture);
+  const proctor = useExamProctoring(step === "active" && !submittedRef.current, handleProctorViolation, handleAutoCapture);
+
+  useEffect(() => { if (step === "result") proctor.stop(); }, [step, proctor.stop]);
 
   // Step 2: Automatically run camera + mic check on entering preflight
   useEffect(() => {
@@ -274,6 +292,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
       e.preventDefault();
+      if (proofAlert) { if (e.key === "Enter") setProofAlert(null); return; }
       const action = examKeyAction(e.key);
       const q = questions[currentIdx];
       if (action === "option-up") { setHighlight((h) => moveHighlight(h, -1, 4)); return; }
@@ -284,7 +303,11 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
       if (action === "submit") { void finishExam(false, "Submitted by candidate."); return; }
 
       // Blocked key -> 1st warning, 2nd warning, 3rd auto-submit
-      const outcome = keyViolationOutcome(keyWarnings);
+      if (signalBusy.current) return;
+      signalBusy.current = true;
+      void signalFn({ data: { token, sessionId: sessionIdRef.current, eventId: crypto.randomUUID(), kind: "key", note: `Disallowed key: ${e.key}` } }).then((sig) => {
+      signalBusy.current = false;
+      const outcome = keyViolationOutcome(sig.keyWarnings - 1);
       setKeyWarnings(outcome.count);
       evidenceLogRef.current.push({ kind: "key", note: `Blocked key "${e.key}" (warning ${outcome.count}/3)`, at: new Date().toISOString() });
       if (outcome.action === "submit") {
@@ -300,10 +323,11 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
           autoSubmitted: false,
         });
       }
+      }).catch(() => { signalBusy.current = false; setPaperError("Warning could not sync. Keep this page open."); });
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [step, questions, currentIdx, highlight, keyWarnings, finishExam]);
+  }, [step, questions, currentIdx, highlight, keyWarnings, finishExam, proofAlert, signalFn, token]);
 
   async function startExam() {
     setLoadingPaper(true);
@@ -314,10 +338,13 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
       setPaperError(res.error ?? "Question paper could not be loaded.");
       return;
     }
+    if (!res.sessionId || !res.deadline || !res.startedAt) { setPaperError("Could not start a secure session."); return; }
+    sessionIdRef.current = res.sessionId;
+    setFaceWarnings(res.faceWarnings ?? 0); setSoundWarnings(res.soundWarnings ?? 0); setKeyWarnings(res.keyWarnings ?? 0);
     setQuestions(res.questions);
     const startTs = Date.now();
-    setStartedAt(startTs);
-    setDeadline(startTs + EXAM_RULES.seconds * 1000);
+    setStartedAt(new Date(res.startedAt).getTime());
+    setDeadline(new Date(res.deadline).getTime());
     setNow(startTs);
     setStep("active");
     if (document.documentElement.requestFullscreen) {
@@ -365,6 +392,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
           </div>
         </header>
 
+        {paperError && <div role="alert" className="border border-destructive p-3 text-sm text-destructive">{paperError}{failedSubmission.current && <Button onClick={() => { const failure = failedSubmission.current; if (failure) void finishExam(failure.auto, failure.reason); }}>Retry saving result</Button>}</div>}
         {/* Step 1: Proper Instructions + Checkbox */}
         {step === "instructions" && (
           <section className={`mx-auto max-w-3xl space-y-5 rounded-2xl border p-6 ${CARD_CLASSES[theme]}`}>

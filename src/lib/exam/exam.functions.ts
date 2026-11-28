@@ -3,41 +3,6 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { calculateScore, EXAM_RULES, optionInLanguage, paperBlueprint, type ExamMode, type ExamQuestionItem, type QuestionTopic } from "./rules";
 
-const encoder = new TextEncoder();
-async function signPayload(payload: string) {
-  const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-  if (!secret) throw new Error("Exam signing is unavailable.");
-  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const bytes = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(payload)));
-  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-export async function createExamToken(candidateId: string) {
-  const expires = Date.now() + 6 * 60 * 60 * 1000; // 6 hours
-  const payload = `exam.${candidateId}.${expires}`;
-  return `${payload}.${await signPayload(payload)}`;
-}
-
-async function verifyExamToken(token: string) {
-  const [scope, id, expires, sig] = token.split(".");
-  if (scope !== "exam" || !id || !expires || !sig || (!Number.isFinite(Number(expires)) || Number(expires) < Date.now())) return null;
-  if ((await signPayload(`${scope}.${id}.${expires}`)) !== sig) return null;
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin
-    .from("education_support_registrations")
-    .select("id, ack_number, registration_id, student_name, payment_status, status")
-    .eq("id", id)
-    .maybeSingle();
-  if (!data) return null;
-  return {
-    id: data.id,
-    reference: data.ack_number ?? data.registration_id ?? "",
-    studentName: data.student_name ?? "Applicant",
-    paymentVerified: data.payment_status === "paid",
-    paymentStatus: data.payment_status,
-  };
-}
-
 export type SavedExamSummary = {
   id: string;
   exam_mode: ExamMode;
@@ -67,6 +32,7 @@ export const getCandidateExamDashboard = createServerFn({ method: "POST" })
   .inputValidator((v: unknown) => z.object({ token: z.string().min(10).max(250) }).parse(v))
   .handler(async ({ data }): Promise<{ error: string | null; state: CandidateExamState | null }> => {
     setResponseHeader("Cache-Control", "no-store");
+    const { verifyExamToken } = await import("./session.server");
     const candidate = await verifyExamToken(data.token);
     if (!candidate) return { error: "Session expired. Please open your application again.", state: null };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -127,8 +93,9 @@ export type PublicExamQuestion = {
 
 export const loadExamPaper = createServerFn({ method: "POST" })
   .inputValidator((v: unknown) => z.object({ token: z.string().min(10).max(250), mode: z.enum(["mock", "final"]) }).parse(v))
-  .handler(async ({ data }): Promise<{ error: string | null; questions: PublicExamQuestion[] }> => {
+  .handler(async ({ data }): Promise<{ error: string | null; questions: PublicExamQuestion[]; sessionId?: string; deadline?: string; startedAt?: string; faceWarnings?: number; soundWarnings?: number; keyWarnings?: number }> => {
     setResponseHeader("Cache-Control", "no-store");
+    const { verifyExamToken } = await import("./session.server");
     const candidate = await verifyExamToken(data.token);
     if (!candidate) return { error: "Session expired. Please sign in again from My Application.", questions: [] };
     if (!candidate.paymentVerified) {
@@ -151,6 +118,13 @@ export const loadExamPaper = createServerFn({ method: "POST" })
       .eq("review_status", "approved")
       .limit(500);
 
+    const { data: prior } = await supabaseAdmin.from("exam_sessions").select("*").eq("candidate_id", candidate.id).eq("exam_mode", data.mode).maybeSingle();
+    if (prior) {
+      if (prior.submission_reason || new Date(prior.deadline).getTime() <= Date.now()) {
+        return { error: "This exam session has ended. Open My Application to check your result.", questions: [] };
+      }
+      return { error: null, questions: prior.questions as PublicExamQuestion[], sessionId: prior.id, deadline: prior.deadline, startedAt: prior.started_at, faceWarnings: prior.face_warnings, soundWarnings: prior.sound_warnings, keyWarnings: prior.key_warnings };
+    }
     const dbPool: ExamQuestionItem[] = (bankRows ?? []).map((r) => ({
       id: `db:${r.id}`,
       topic: r.topic as QuestionTopic,
@@ -189,12 +163,11 @@ export const loadExamPaper = createServerFn({ method: "POST" })
       }
     }
 
-    return {
-      error: null,
-      questions: shuffle(selected).map(({ id, topic, subject, text, hindi, options_en, options_hi }) => ({
-        id, topic, subject, text, hindi, options_en, options_hi,
-      })),
-    };
+    const publicQuestions = shuffle(selected).map(({ id, topic, subject, text, hindi, options_en, options_hi }) => ({ id, topic, subject, text, hindi, options_en, options_hi }));
+    const answerKey = selected.map((q) => ({ id: q.id, topic: q.topic, correct: q.correct }));
+    const { data: session, error: sessionError } = await supabaseAdmin.from("exam_sessions").insert({ candidate_id: candidate.id, exam_mode: data.mode, questions: publicQuestions, answer_key: answerKey }).select("*").single();
+    if (sessionError || !session) return { error: "Exam session could not be started. Please retry.", questions: [] };
+    return { error: null, questions: publicQuestions, sessionId: session.id, deadline: session.deadline, startedAt: session.started_at, faceWarnings: 0, soundWarnings: 0, keyWarnings: 0 };
   });
 
 const evidenceSchema = z.object({
@@ -223,29 +196,24 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
+    const { verifyExamToken } = await import("./session.server");
     const candidate = await verifyExamToken(data.token);
     if (!candidate) return { error: "Session expired.", result: null };
     if (!candidate.paymentVerified) return { error: "Payment verification required.", result: null };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const dbIds = data.questionIds.filter((id) => id.startsWith("db:")).map((id) => id.slice(3));
-    const dbMap = new Map<string, { topic: string; correct: number }>();
-    if (dbIds.length) {
-      const { data: rows } = await supabaseAdmin.from("exam_question_bank").select("id, topic, correct_option").in("id", dbIds);
-      for (const r of rows ?? []) dbMap.set(`db:${r.id}`, { topic: r.topic, correct: r.correct_option });
-    }
-    const { practiceQuestions } = await import("./practice-questions.server");
-    const stdMap = new Map<string, { topic: string; correct: number }>();
-    for (const q of practiceQuestions) stdMap.set(`std:${q.id}`, { topic: q.topic, correct: q.correct });
-
-    const questionSet = new Set(data.questionIds);
-    const answerSet = new Set(data.answers.map((a) => a.questionId));
-    if (questionSet.size !== 50 || data.questionIds.length !== 50 || answerSet.size !== data.answers.length ||
-        data.answers.some((a) => !questionSet.has(a.questionId)) || data.primaryLanguage === data.secondaryLanguage ||
-        data.questionIds.some((id) => !dbMap.has(id) && !stdMap.has(id)) ||
-        paperBlueprint.some((bp) => data.questionIds.filter((id) => (dbMap.get(id) ?? stdMap.get(id))?.topic === bp.topic).length !== bp.count)) {
-      return { error: "Question paper or answers are invalid.", result: null };
-    }
+    const { data: session } = await supabaseAdmin.from("exam_sessions").select("*").eq("id", data.attemptId).eq("candidate_id", candidate.id).eq("exam_mode", data.mode).maybeSingle();
+    if (!session) return { error: "Invalid exam session.", result: null };
+    const { data: existing } = await supabaseAdmin.from("practice_exam_results").select("*").eq("attempt_id", session.id).maybeSingle();
+    if (existing) return { error: null, result: existing as unknown as SavedExamSummary };
+    const metas = session.answer_key as { id: string; topic: string; correct: number }[];
+    const dbMap = new Map(metas.map((q) => [q.id, q]));
+    const stdMap = dbMap;
+    const questionSet = new Set(metas.map((q) => q.id));
+    if (data.questionIds.length !== questionSet.size || new Set(data.questionIds).size !== questionSet.size || data.questionIds.some((id) => !questionSet.has(id)) || new Set(data.answers.map((a) => a.questionId)).size !== data.answers.length || data.answers.some((a) => !questionSet.has(a.questionId)) || data.primaryLanguage === data.secondaryLanguage) return { error: "Invalid exam answers.", result: null };
+    const reason = session.submission_reason || (new Date(session.deadline).getTime() <= Date.now() ? "Exam time completed." : data.submissionReason);
+    const forced = Boolean(session.submission_reason) || new Date(session.deadline).getTime() <= Date.now();
+    const { data: evidence } = await supabaseAdmin.from("exam_evidence").select("kind,path,note,created_at,mime").eq("session_id", session.id).order("created_at").limit(200);
     const ansMap = new Map(data.answers.map((a) => [a.questionId, a.selectedOption]));
     const topics = Object.fromEntries(paperBlueprint.map((b) => [b.topic, { topic: b.topic, correct: 0, wrong: 0, unanswered: 0 }])) as Record<string, { topic: string; correct: number; wrong: number; unanswered: number }>;
     let correct = 0;
@@ -260,7 +228,7 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
       else { wrong++; t.wrong++; }
     }
 
-    const scored = calculateScore(correct, wrong, data.questionIds.length, data.penaltyMarks);
+    const scored = calculateScore(correct, wrong, data.questionIds.length, 0);
     const topicStats = Object.values(topics);
 
     const { data: inserted, error } = await supabaseAdmin
@@ -281,10 +249,10 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
         score: scored.score,
         topic_stats: topicStats,
         answers: data.answers,
-        proctoring_evidence: data.evidence,
-        elapsed_seconds: data.elapsedSeconds,
-        auto_submitted: data.autoSubmitted,
-        submission_reason: data.submissionReason,
+        proctoring_evidence: evidence ?? [],
+        elapsed_seconds: Math.min(7200, Math.max(0, Math.round((Date.now() - new Date(session.started_at).getTime()) / 1000))),
+        auto_submitted: forced || data.autoSubmitted,
+        submission_reason: reason,
       })
       .select("id, created_at")
       .single();
@@ -304,9 +272,9 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
         wrong_answers: scored.wrong,
         unanswered_questions: scored.unanswered,
         penalty_marks: scored.penalty,
-        elapsed_seconds: data.elapsedSeconds,
-        auto_submitted: data.autoSubmitted,
-        submission_reason: data.submissionReason,
+        elapsed_seconds: Math.min(7200, Math.max(0, Math.round((Date.now() - new Date(session.started_at).getTime()) / 1000))),
+        auto_submitted: forced || data.autoSubmitted,
+        submission_reason: reason,
         created_at: inserted?.created_at ?? new Date().toISOString(),
         topic_stats: topicStats,
       } satisfies SavedExamSummary,
@@ -324,13 +292,31 @@ export const uploadProctoringEvidence = createServerFn({ method: "POST" })
     }).parse(v),
   )
   .handler(async ({ data }) => {
+    const { verifyExamToken } = await import("./session.server");
     const candidate = await verifyExamToken(data.token);
     if (!candidate || !candidate.paymentVerified) return { ok: false, path: "" };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: session } = await supabaseAdmin.from("exam_sessions").select("id").eq("id", data.sessionId).eq("candidate_id", candidate.id).maybeSingle();
+    if (!session) return { ok: false, path: "" };
     const bytes = Uint8Array.from(atob(data.base64), (c) => c.charCodeAt(0));
     const ext = data.mime === "image/jpeg" ? "jpg" : data.mime.split("/")[1];
     const path = `${candidate.id}/${data.sessionId}/${Date.now()}-${data.kind}.${ext}`;
     const up = await supabaseAdmin.storage.from("proctoring").upload(path, bytes, { contentType: data.mime });
     if (up.error) return { ok: false, path: "" };
+    const { error: evidenceError } = await supabaseAdmin.from("exam_evidence").insert({ session_id: session.id, kind: data.kind, path, mime: data.mime, note: `${data.kind} captured` });
+    if (evidenceError) return { ok: false, path: "" };
     return { ok: true, path };
+  });
+export const recordExamSignal = createServerFn({ method: "POST" })
+  .inputValidator((v: unknown) => z.object({ token: z.string().max(250), sessionId: z.string().uuid(), eventId: z.string().uuid(), kind: z.enum(["faces","sound","key","device","hidden","fullscreen","blur"]), note: z.string().min(1).max(240) }).parse(v))
+  .handler(async ({ data }) => {
+    const { verifyExamToken } = await import("./session.server");
+    const candidate = await verifyExamToken(data.token);
+    if (!candidate || !candidate.paymentVerified) throw new Error("Exam access denied");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: session } = await supabaseAdmin.from("exam_sessions").select("id").eq("id", data.sessionId).eq("candidate_id", candidate.id).maybeSingle();
+    if (!session) throw new Error("Invalid exam session");
+    const { data: signal, error } = await supabaseAdmin.rpc("exam_record_signal", { _session: session.id, _event: data.eventId, _kind: data.kind, _note: data.note });
+    if (error) throw new Error("Could not record exam warning");
+    return signal as { deadline: string; faceWarnings: number; soundWarnings: number; keyWarnings: number; action: string };
   });

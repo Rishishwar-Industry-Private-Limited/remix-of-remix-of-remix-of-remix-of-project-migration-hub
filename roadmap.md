@@ -9,3 +9,6 @@
 - [x] Add Admin → Exam section (`src/components/admin/exam-admin.tsx` & `src/routes/admin.tsx`) with single/bulk question add and proctoring proof review
 - [x] Resolve exam integration errors and run rule tests (5 passed; preview build OK)
 - [ ] Verify payment-gated applicant access, results, and camera/audio flow; live-device testing requires an applicant and camera/microphone
+
+- [ ] Dummy applicant testing: login, payment gate, mock/final, results, warnings, proof storage, and bulk import
+- [ ] Physical-device identity verification: face counting does not establish the applicant’s identity

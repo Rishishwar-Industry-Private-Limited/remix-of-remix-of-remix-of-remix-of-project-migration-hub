@@ -2535,6 +2535,44 @@ export type Database = {
         }
         Relationships: []
       }
+      exam_evidence: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          mime: string | null
+          note: string
+          path: string | null
+          session_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          mime?: string | null
+          note?: string
+          path?: string | null
+          session_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          mime?: string | null
+          note?: string
+          path?: string | null
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_evidence_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "exam_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_question_bank: {
         Row: {
           category: string
@@ -2591,6 +2629,59 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      exam_sessions: {
+        Row: {
+          answer_key: Json
+          answers: Json
+          candidate_id: string
+          deadline: string
+          exam_mode: string
+          face_warnings: number
+          id: string
+          key_warnings: number
+          questions: Json
+          sound_warnings: number
+          started_at: string
+          submission_reason: string
+        }
+        Insert: {
+          answer_key: Json
+          answers?: Json
+          candidate_id: string
+          deadline?: string
+          exam_mode: string
+          face_warnings?: number
+          id?: string
+          key_warnings?: number
+          questions: Json
+          sound_warnings?: number
+          started_at?: string
+          submission_reason?: string
+        }
+        Update: {
+          answer_key?: Json
+          answers?: Json
+          candidate_id?: string
+          deadline?: string
+          exam_mode?: string
+          face_warnings?: number
+          id?: string
+          key_warnings?: number
+          questions?: Json
+          sound_warnings?: number
+          started_at?: string
+          submission_reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_sessions_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "education_support_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       fin_accounts: {
         Row: {
@@ -12014,6 +12105,10 @@ export type Database = {
       }
       email_mark_manual: { Args: { _id: string }; Returns: undefined }
       escalation_enabled: { Args: never; Returns: boolean }
+      exam_record_signal: {
+        Args: { _event: string; _kind: string; _note: string; _session: string }
+        Returns: Json
+      }
       fin_access: { Args: { _scope?: string }; Returns: boolean }
       fin_account_balances: {
         Args: never
