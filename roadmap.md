@@ -1,5 +1,11 @@
 # Exam Panel Integration Roadmap
 
+## Education applicant test login — 28 November 2026
+- [ ] Create one isolated, clearly marked Education test applicant; preserve real records and numbering; use existing acknowledgement + mobile login.
+- [ ] Verify login, matching Class 4 mock/final availability and instructions without consuming the user’s attempts.
+- [ ] Form creation/editing, stage/department/evaluator routing, My Juries and expanded Admin/startup/investor/mentor powers: held until the user is asked and approves the next scope; no Education jury/pitch workflow now.
+
+
 ## Connected database completion — 28 November 2026
 - [x] Remove confirmed 28 November ZZTEST submissions, 15 leads, 10 customers, 10 tickets, 17 form identity records, 19 alerts, 15 email and 15 WhatsApp queued messages plus verified dependencies. Full public-table scan now finds zero ZZTEST matches; all non-test rows across 240 public tables and 14 auth users passed transactional fingerprint comparison; counters preserved.
 - [x] Verify connected schema: 240 tables, 494 functions; checked exam/Letter Gard/grants/valuation tables have RLS and service access, scholarship trigger/approval guard present, private 50 MiB proof bucket, temporary helper absent. Existing 417 security findings remain for separate review.
