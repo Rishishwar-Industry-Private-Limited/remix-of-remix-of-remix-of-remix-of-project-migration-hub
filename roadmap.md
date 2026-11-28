@@ -1,10 +1,11 @@
 # Exam Panel Integration Roadmap
 
 ## Connected database completion — 28 November 2026
-- [ ] Inventory and remove only confirmed leftover test submissions and their dependent queues; preserve existing records and numbering counters.
-- [ ] Verify connected database setup and record any outstanding configuration or permission issues.
-- [ ] Test signed-in Admin, CRM, HR and exam management with authorized access; clean up any new test records.
-- [ ] Run focused regression tests and deliver a complete testing/cleanup report with explicit limitations.
+- [x] Remove confirmed 28 November ZZTEST submissions, 15 leads, 10 customers, 10 tickets, 17 form identity records, 19 alerts, 15 email and 15 WhatsApp queued messages plus verified dependencies. Full public-table scan now finds zero ZZTEST matches; all non-test rows across 240 public tables and 14 auth users passed transactional fingerprint comparison; counters preserved.
+- [x] Verify connected schema: 240 tables, 494 functions; checked exam/Letter Gard/grants/valuation tables have RLS and service access, scholarship trigger/approval guard present, private 50 MiB proof bucket, temporary helper absent. Existing 417 security findings remain for separate review.
+- [ ] Signed-in Admin, CRM, HR, Finance and current-database applicant/exam/letter approval flow: blocked because auth-session explicitly cannot mint sessions for this user-managed external database; no substitute account or credential bypass. Signed-out gates verified, not an end-to-end pass.
+- [x] Run focused regression tests: 219 passed, 11 isolated-database tests skipped. Browser checked 12 pages (HTTP 200, no page errors); preview build OK. Complete Hindi testing/cleanup report delivered in Files. Earlier form submissions reconciled and removed, not re-submitted this turn.
+- [ ] Careers submission: blocked on zero open jobs. External message/Sheet/Drive delivery and provider-side cleanup not verified.
 
 - [x] Next step after this remix: complete applicant-to-admin scholarship approval testing, then physical camera/microphone testing before publishing.
 
