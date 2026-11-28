@@ -30,7 +30,7 @@ export const EXAM_RULES = {
   correct: 2,
   wrong: -1.5,
   unanswered: 0,
-  penaltySeconds: 3 * 60,
+  penaltySeconds: 5 * 60,
   penaltyMarks: 3,
   maxKeyWarnings: 4, // First three warn; fourth auto-submits.
   maxProctorWarnings: 2, // 1st warn + 5 min penalty, 2nd direct auto-submit

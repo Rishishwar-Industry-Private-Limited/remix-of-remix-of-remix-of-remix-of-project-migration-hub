@@ -31,7 +31,7 @@ describe("exam rules", () => {
   it("enforces 1st warning + 5-min penalty and 2nd direct auto-submit for face/sound interruptions", () => {
     expect(proctorViolationOutcome(0)).toEqual({ count: 1, action: "warn-penalty" });
     expect(proctorViolationOutcome(1)).toEqual({ count: 2, action: "submit" });
-    expect(penalisedDeadline(1000_000)).toBe(1000_000 - 3 * 60 * 1000);
+    expect(penalisedDeadline(1000_000)).toBe(1000_000 - 5 * 60 * 1000);
   });
 
   it("parses valid CSV and rejects invalid blueprint topics in bulk upload", () => {

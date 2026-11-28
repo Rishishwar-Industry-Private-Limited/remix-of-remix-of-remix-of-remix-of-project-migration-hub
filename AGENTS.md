@@ -36,3 +36,4 @@ use the editor.
 ## Exam boundaries
 - Keep question answer keys and applicant-token helpers server-only; authorize every exam operation against the candidate and payment status because browser guards are not security boundaries.
 - Persist exam papers, deadlines, autosaved answers, atomic warnings, and private evidence separately; recover ended sessions from autosaved answers so refresh or upload timing cannot reset penalties or lose proof. Face counts and microphone levels are signals, not identity verification or proof of cheating.
+- Evaluate warning spacing and minimum-duration protection using persisted server timestamps; repeat reminders must not increment penalty counters because browser refresh and repeated detections must not accelerate escalation.
