@@ -17,20 +17,21 @@ describe("exam rules", () => {
     expect(res.unanswered).toBe(10);
   });
 
-  it("enforces 6 allowed keys and 3-strike auto-submit for disallowed keys", () => {
+  it("enforces 6 allowed keys and fourth-warning auto-submit for disallowed keys", () => {
     expect(examKeyAction("ArrowUp")).toBe("option-up");
     expect(examKeyAction("Enter")).toBe("save");
     expect(examKeyAction(" ")).toBe("submit");
     expect(examKeyAction("a")).toBe("blocked");
     expect(keyViolationOutcome(0)).toEqual({ count: 1, action: "warn1" });
     expect(keyViolationOutcome(1)).toEqual({ count: 2, action: "warn2" });
-    expect(keyViolationOutcome(2)).toEqual({ count: 3, action: "submit" });
+    expect(keyViolationOutcome(2)).toEqual({ count: 3, action: "warn2" });
+    expect(keyViolationOutcome(3)).toEqual({ count: 4, action: "submit" });
   });
 
   it("enforces 1st warning + 5-min penalty and 2nd direct auto-submit for face/sound interruptions", () => {
     expect(proctorViolationOutcome(0)).toEqual({ count: 1, action: "warn-penalty" });
     expect(proctorViolationOutcome(1)).toEqual({ count: 2, action: "submit" });
-    expect(penalisedDeadline(1000_000)).toBe(1000_000 - 5 * 60 * 1000);
+    expect(penalisedDeadline(1000_000)).toBe(1000_000 - 3 * 60 * 1000);
   });
 
   it("parses valid CSV and rejects invalid blueprint topics in bulk upload", () => {

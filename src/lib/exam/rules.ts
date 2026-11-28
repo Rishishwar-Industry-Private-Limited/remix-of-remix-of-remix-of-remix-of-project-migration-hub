@@ -30,9 +30,9 @@ export const EXAM_RULES = {
   correct: 2,
   wrong: -1.5,
   unanswered: 0,
-  penaltySeconds: 5 * 60,
+  penaltySeconds: 3 * 60,
   penaltyMarks: 3,
-  maxKeyWarnings: 3, // 1st warn, 2nd warn, 3rd auto-submit
+  maxKeyWarnings: 4, // First three warn; fourth auto-submits.
   maxProctorWarnings: 2, // 1st warn + 5 min penalty, 2nd direct auto-submit
 } as const;
 
@@ -92,7 +92,7 @@ export function moveHighlight(current: number, direction: 1 | -1, count: number)
   return count < 1 ? 0 : (current + direction + count) % count;
 }
 
-// Key violation: 1st warning, 2nd warning, 3rd direct auto-submit
+// Key violation: first three warnings, fourth direct auto-submit.
 export function keyViolationOutcome(previousCount: number): { count: number; action: "warn1" | "warn2" | "submit" } {
   const count = previousCount + 1;
   if (count >= EXAM_RULES.maxKeyWarnings) return { count, action: "submit" };

@@ -295,7 +295,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
     return () => { document.removeEventListener("visibilitychange", onVis); document.removeEventListener("fullscreenchange", onFullscreen); };
   }, [step, finishExam]);
 
-  // 6-key keyboard controls with 3-strike warning system
+  // 6-key keyboard controls with fourth-warning auto-submit
   useEffect(() => {
     if (step !== "active") return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -311,24 +311,24 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
       if (action === "next") { setCurrentIdx((i) => Math.min(questions.length - 1, i + 1)); setHighlight(0); return; }
       if (action === "submit") { void finishExam(false, "Submitted by candidate."); return; }
 
-      // Blocked key -> 1st warning, 2nd warning, 3rd auto-submit
+      // Blocked key -> first three warnings, fourth auto-submit
       if (signalBusy.current) return;
       signalBusy.current = true;
       void signalFn({ data: { token, sessionId: sessionIdRef.current, eventId: crypto.randomUUID(), kind: "key", note: `Disallowed key: ${e.key}` } }).then((sig) => {
       signalBusy.current = false;
       const outcome = keyViolationOutcome(sig.keyWarnings - 1);
       setKeyWarnings(outcome.count);
-      evidenceLogRef.current.push({ kind: "key", note: `Blocked key "${e.key}" (warning ${outcome.count}/3)`, at: new Date().toISOString() });
+      evidenceLogRef.current.push({ kind: "key", note: `Blocked key "${e.key}" (warning ${outcome.count}/${EXAM_RULES.maxKeyWarnings})`, at: new Date().toISOString() });
       if (outcome.action === "submit") {
-        void finishExam(true, `3rd disallowed key warning ("${e.key}").`, {
-          title: "Exam Auto-Submitted (3/3 Key Warnings)",
-          message: `तीसरी बार अनुमति से बाहर की कुंजी ("${e.key}") दबाने के कारण परीक्षा स्वतः सबमिट कर दी गई है।`,
+        void finishExam(true, `4th disallowed key warning ("${e.key}").`, {
+          title: "Exam Auto-Submitted (4/4 Key Warnings)",
+          message: `चौथी बार अनुमति से बाहर की कुंजी ("${e.key}") दबाने के कारण परीक्षा स्वतः सबमिट कर दी गई है।`,
           autoSubmitted: true,
         });
       } else {
         setProofAlert({
-          title: `Key Warning ${outcome.count} of 3`,
-          message: `केवल 6 अनुमति प्राप्त कुंजियों (↑ ↓ ← → Enter Space) का उपयोग करें। "${e.key}" की अनुमति नहीं है। 3rd warning पर परीक्षा स्वतः सबमिट हो जाएगी।`,
+          title: `Key Warning ${outcome.count} of ${EXAM_RULES.maxKeyWarnings}`,
+          message: `केवल 6 अनुमति प्राप्त कुंजियों (↑ ↓ ← → Enter Space) का उपयोग करें। "${e.key}" की अनुमति नहीं है। 4th warning पर परीक्षा स्वतः सबमिट हो जाएगी।`,
           autoSubmitted: false,
         });
       }
@@ -424,7 +424,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
                 <ul className="mt-2 list-disc space-y-1 pl-4 opacity-90">
                   <li><strong>↑ / ↓</strong>: Option chunein · <strong>Enter</strong>: Answer save karein</li>
                   <li><strong>← / →</strong>: Previous / Next question · <strong>Space</strong>: Submit</li>
-                  <li>Other keys: <strong>1st Warning → 2nd Warning → 3rd Auto-Submit</strong></li>
+                  <li>Other keys: <strong>1st Warning → 2nd Warning → 3rd Warning → 4th Auto-Submit</strong></li>
                 </ul>
               </div>
               <div className="rounded-xl border border-border/70 p-4 sm:col-span-2">
@@ -549,7 +549,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
                 <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] font-semibold">
                   <div className="rounded-lg border border-border/70 p-1.5">Face: {faceWarnings}/2</div>
                   <div className="rounded-lg border border-border/70 p-1.5">Sound: {soundWarnings}/2</div>
-                  <div className="rounded-lg border border-border/70 p-1.5">Keys: {keyWarnings}/3</div>
+                  <div className="rounded-lg border border-border/70 p-1.5">Keys: {keyWarnings}/{EXAM_RULES.maxKeyWarnings}</div>
                 </div>
                 <p className="flex items-center gap-1.5 text-[11px] opacity-75">
                   <Keyboard className="size-3.5 shrink-0" /> 6 Keys: ↑ ↓ Enter ← → Space

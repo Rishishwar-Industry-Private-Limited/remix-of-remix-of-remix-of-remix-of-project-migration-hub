@@ -1,5 +1,8 @@
 # Exam Panel Integration Roadmap
 
+- [ ] Update camera/sound escalation: first warning free, subsequent counted warnings deduct 3 minutes, gaps of 5/3/2 minutes, 15-second repeat reminders, minimum 8-minute protection; waiting for final-warning count (4 or 6).
+- [ ] Change keyboard auto-submit to warning 4 and verify the live flow.
+
 - [x] Apply exam database tables (`exam_question_bank`, `practice_exam_results`) & `proctoring` storage bucket
 - [x] Create exam rules, 6-key 3-strike logic, 2-strike face/sound + 5-min penalty, theme config, and bulk parser (`src/lib/exam/rules.ts`)
 - [x] Create server functions for candidate exam access (payment-verified gate, 1 Mock + 1 Final), result viewing, proctoring upload, and Admin exam/bulk-question management
