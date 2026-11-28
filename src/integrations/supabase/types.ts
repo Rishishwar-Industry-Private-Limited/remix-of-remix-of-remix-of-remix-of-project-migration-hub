@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "17.1"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -38,10 +38,7 @@ export type Database = {
           admin_decided_by: string | null
           admin_note: string | null
           admin_status: string
-          application_code: string | null
           created_at: string
-          credentials_generated_at: string | null
-          credentials_generated_by: string | null
           email: string | null
           full_name: string
           id: string
@@ -49,12 +46,9 @@ export type Database = {
           mapped_staff_id: string | null
           phone: string | null
           referral_code: string | null
-          source_id: string | null
-          source_table: string | null
           staff_decided_at: string | null
           staff_note: string | null
           staff_status: string
-          target_department: string | null
           updated_at: string
           user_id: string
           user_type: string
@@ -64,10 +58,7 @@ export type Database = {
           admin_decided_by?: string | null
           admin_note?: string | null
           admin_status?: string
-          application_code?: string | null
           created_at?: string
-          credentials_generated_at?: string | null
-          credentials_generated_by?: string | null
           email?: string | null
           full_name?: string
           id?: string
@@ -75,12 +66,9 @@ export type Database = {
           mapped_staff_id?: string | null
           phone?: string | null
           referral_code?: string | null
-          source_id?: string | null
-          source_table?: string | null
           staff_decided_at?: string | null
           staff_note?: string | null
           staff_status?: string
-          target_department?: string | null
           updated_at?: string
           user_id: string
           user_type: string
@@ -90,10 +78,7 @@ export type Database = {
           admin_decided_by?: string | null
           admin_note?: string | null
           admin_status?: string
-          application_code?: string | null
           created_at?: string
-          credentials_generated_at?: string | null
-          credentials_generated_by?: string | null
           email?: string | null
           full_name?: string
           id?: string
@@ -101,12 +86,9 @@ export type Database = {
           mapped_staff_id?: string | null
           phone?: string | null
           referral_code?: string | null
-          source_id?: string | null
-          source_table?: string | null
           staff_decided_at?: string | null
           staff_note?: string | null
           staff_status?: string
-          target_department?: string | null
           updated_at?: string
           user_id?: string
           user_type?: string
@@ -2534,224 +2516,6 @@ export type Database = {
           valid_until?: string | null
         }
         Relationships: []
-      }
-      exam_evidence: {
-        Row: {
-          created_at: string
-          id: string
-          kind: string
-          mime: string | null
-          note: string
-          path: string | null
-          session_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          kind: string
-          mime?: string | null
-          note?: string
-          path?: string | null
-          session_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          kind?: string
-          mime?: string | null
-          note?: string
-          path?: string | null
-          session_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "exam_evidence_session_id_fkey"
-            columns: ["session_id"]
-            isOneToOne: false
-            referencedRelation: "exam_sessions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      exam_question_bank: {
-        Row: {
-          category: string
-          correct_option: number
-          created_at: string
-          id: string
-          level: string
-          options_en: Json
-          options_hi: Json
-          question_code: string
-          question_en: string
-          question_hi: string
-          rationale: string
-          review_status: string
-          source: string
-          subject: string
-          topic: string
-          updated_at: string
-        }
-        Insert: {
-          category?: string
-          correct_option: number
-          created_at?: string
-          id?: string
-          level?: string
-          options_en: Json
-          options_hi: Json
-          question_code: string
-          question_en: string
-          question_hi: string
-          rationale?: string
-          review_status?: string
-          source?: string
-          subject: string
-          topic: string
-          updated_at?: string
-        }
-        Update: {
-          category?: string
-          correct_option?: number
-          created_at?: string
-          id?: string
-          level?: string
-          options_en?: Json
-          options_hi?: Json
-          question_code?: string
-          question_en?: string
-          question_hi?: string
-          rationale?: string
-          review_status?: string
-          source?: string
-          subject?: string
-          topic?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      exam_scholarship_letters: {
-        Row: {
-          applicant_details: Json
-          candidate_id: string
-          content: string
-          created_at: string
-          id: string
-          letter_id: string | null
-          result_id: string
-          scholarship_terms: string
-          title: string
-        }
-        Insert: {
-          applicant_details: Json
-          candidate_id: string
-          content: string
-          created_at?: string
-          id?: string
-          letter_id?: string | null
-          result_id: string
-          scholarship_terms?: string
-          title?: string
-        }
-        Update: {
-          applicant_details?: Json
-          candidate_id?: string
-          content?: string
-          created_at?: string
-          id?: string
-          letter_id?: string | null
-          result_id?: string
-          scholarship_terms?: string
-          title?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "exam_scholarship_letters_candidate_id_fkey"
-            columns: ["candidate_id"]
-            isOneToOne: false
-            referencedRelation: "education_support_registrations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "exam_scholarship_letters_letter_id_fkey"
-            columns: ["letter_id"]
-            isOneToOne: true
-            referencedRelation: "letter_gard_letters"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "exam_scholarship_letters_result_id_fkey"
-            columns: ["result_id"]
-            isOneToOne: true
-            referencedRelation: "practice_exam_results"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      exam_sessions: {
-        Row: {
-          answer_key: Json
-          answers: Json
-          candidate_id: string
-          deadline: string
-          exam_mode: string
-          face_signal_at: string | null
-          face_warning_at: string | null
-          face_warnings: number
-          id: string
-          key_warnings: number
-          questions: Json
-          sound_signal_at: string | null
-          sound_warning_at: string | null
-          sound_warnings: number
-          started_at: string
-          submission_reason: string
-        }
-        Insert: {
-          answer_key: Json
-          answers?: Json
-          candidate_id: string
-          deadline?: string
-          exam_mode: string
-          face_signal_at?: string | null
-          face_warning_at?: string | null
-          face_warnings?: number
-          id?: string
-          key_warnings?: number
-          questions: Json
-          sound_signal_at?: string | null
-          sound_warning_at?: string | null
-          sound_warnings?: number
-          started_at?: string
-          submission_reason?: string
-        }
-        Update: {
-          answer_key?: Json
-          answers?: Json
-          candidate_id?: string
-          deadline?: string
-          exam_mode?: string
-          face_signal_at?: string | null
-          face_warning_at?: string | null
-          face_warnings?: number
-          id?: string
-          key_warnings?: number
-          questions?: Json
-          sound_signal_at?: string | null
-          sound_warning_at?: string | null
-          sound_warnings?: number
-          started_at?: string
-          submission_reason?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "exam_sessions_candidate_id_fkey"
-            columns: ["candidate_id"]
-            isOneToOne: false
-            referencedRelation: "education_support_registrations"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       fin_accounts: {
         Row: {
@@ -5597,21 +5361,18 @@ export type Database = {
           active: boolean
           created_at: string
           granted_by: string | null
-          layout_options: boolean
           user_id: string
         }
         Insert: {
           active?: boolean
           created_at?: string
           granted_by?: string | null
-          layout_options?: boolean
           user_id: string
         }
         Update: {
           active?: boolean
           created_at?: string
           granted_by?: string | null
-          layout_options?: boolean
           user_id?: string
         }
         Relationships: []
@@ -5783,145 +5544,79 @@ export type Database = {
           approved_at: string | null
           approved_by: string | null
           category: string
-          cc: string
-          closing_text: string
           content: string
           created_at: string
           created_by: string
-          creator_designation: string
-          creator_email: string
-          creator_name: string
-          creator_phone: string
-          deleted_at: string | null
           department: string
           direction: string
           dispatch_mode: string
           dispatched_at: string | null
-          enclosures: string
           external_reference: string
           id: string
           issue_date: string
-          letter_details: Json
           letter_number: string | null
           letter_type: string
           note: string
           offer_snapshot: Json | null
           party: string
           received_date: string | null
-          recipient_address: string
           reference_number: string | null
-          release_date: string | null
-          revision: number
-          salutation: string
           signatory_id: string | null
           status: string
           title: string
-          updated_at: string
           valid_until: string | null
-          verification_hash: string
-          verifier_designation: string
-          verifier_email: string
-          verifier_name: string
-          verifier_phone: string
-          verifier_signature_image: string
-          verifier_signature_text: string
-          verifier_stamp_image: string
         }
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
           category: string
-          cc?: string
-          closing_text?: string
           content: string
           created_at?: string
           created_by: string
-          creator_designation?: string
-          creator_email?: string
-          creator_name?: string
-          creator_phone?: string
-          deleted_at?: string | null
           department?: string
           direction: string
           dispatch_mode?: string
           dispatched_at?: string | null
-          enclosures?: string
           external_reference?: string
           id?: string
           issue_date: string
-          letter_details?: Json
           letter_number?: string | null
           letter_type: string
           note?: string
           offer_snapshot?: Json | null
           party: string
           received_date?: string | null
-          recipient_address?: string
           reference_number?: string | null
-          release_date?: string | null
-          revision?: number
-          salutation?: string
           signatory_id?: string | null
           status?: string
           title: string
-          updated_at?: string
           valid_until?: string | null
-          verification_hash?: string
-          verifier_designation?: string
-          verifier_email?: string
-          verifier_name?: string
-          verifier_phone?: string
-          verifier_signature_image?: string
-          verifier_signature_text?: string
-          verifier_stamp_image?: string
         }
         Update: {
           approved_at?: string | null
           approved_by?: string | null
           category?: string
-          cc?: string
-          closing_text?: string
           content?: string
           created_at?: string
           created_by?: string
-          creator_designation?: string
-          creator_email?: string
-          creator_name?: string
-          creator_phone?: string
-          deleted_at?: string | null
           department?: string
           direction?: string
           dispatch_mode?: string
           dispatched_at?: string | null
-          enclosures?: string
           external_reference?: string
           id?: string
           issue_date?: string
-          letter_details?: Json
           letter_number?: string | null
           letter_type?: string
           note?: string
           offer_snapshot?: Json | null
           party?: string
           received_date?: string | null
-          recipient_address?: string
           reference_number?: string | null
-          release_date?: string | null
-          revision?: number
-          salutation?: string
           signatory_id?: string | null
           status?: string
           title?: string
-          updated_at?: string
           valid_until?: string | null
-          verification_hash?: string
-          verifier_designation?: string
-          verifier_email?: string
-          verifier_name?: string
-          verifier_phone?: string
-          verifier_signature_image?: string
-          verifier_signature_text?: string
-          verifier_stamp_image?: string
         }
         Relationships: [
           {
@@ -5933,125 +5628,30 @@ export type Database = {
           },
         ]
       }
-      letter_gard_logistics: {
-        Row: {
-          actor: string
-          actor_name: string
-          created_at: string
-          data: Json
-          direction: string
-          id: string
-          letter_id: string
-          receipt_number: string | null
-          receipt_token: string | null
-        }
-        Insert: {
-          actor: string
-          actor_name: string
-          created_at?: string
-          data: Json
-          direction: string
-          id?: string
-          letter_id: string
-          receipt_number?: string | null
-          receipt_token?: string | null
-        }
-        Update: {
-          actor?: string
-          actor_name?: string
-          created_at?: string
-          data?: Json
-          direction?: string
-          id?: string
-          letter_id?: string
-          receipt_number?: string | null
-          receipt_token?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "letter_gard_logistics_letter_id_fkey"
-            columns: ["letter_id"]
-            isOneToOne: false
-            referencedRelation: "letter_gard_letters"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      letter_gard_reference_counters: {
-        Row: {
-          scope_key: string
-          serial: number
-          year: number
-        }
-        Insert: {
-          scope_key: string
-          serial?: number
-          year: number
-        }
-        Update: {
-          scope_key?: string
-          serial?: number
-          year?: number
-        }
-        Relationships: []
-      }
-      letter_gard_series_counters: {
-        Row: {
-          fy: string
-          serial: number
-          series: string
-        }
-        Insert: {
-          fy: string
-          serial?: number
-          series: string
-        }
-        Update: {
-          fy?: string
-          serial?: number
-          series?: string
-        }
-        Relationships: []
-      }
       letter_gard_settings: {
         Row: {
-          contact_email: string
-          contact_phone: string
           id: boolean
           incoming_code: string
-          office_address: string
           org_prefix: string
-          organisation_name: string
           outgoing_code: string
           reference_code: string
           updated_at: string
-          website: string
         }
         Insert: {
-          contact_email?: string
-          contact_phone?: string
           id?: boolean
           incoming_code?: string
-          office_address?: string
           org_prefix?: string
-          organisation_name?: string
           outgoing_code?: string
           reference_code?: string
           updated_at?: string
-          website?: string
         }
         Update: {
-          contact_email?: string
-          contact_phone?: string
           id?: boolean
           incoming_code?: string
-          office_address?: string
           org_prefix?: string
-          organisation_name?: string
           outgoing_code?: string
           reference_code?: string
           updated_at?: string
-          website?: string
         }
         Relationships: []
       }
@@ -6081,95 +5681,6 @@ export type Database = {
           signature_data?: string | null
         }
         Relationships: []
-      }
-      letter_gard_signatures: {
-        Row: {
-          signature_image: string
-          signature_text: string
-          stamp_image: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          signature_image?: string
-          signature_text?: string
-          stamp_image?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          signature_image?: string
-          signature_text?: string
-          stamp_image?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      letter_gard_template_access: {
-        Row: {
-          department: string | null
-          enabled: boolean
-          id: string
-          template_name: string
-          updated_at: string
-          user_id: string | null
-        }
-        Insert: {
-          department?: string | null
-          enabled?: boolean
-          id?: string
-          template_name: string
-          updated_at?: string
-          user_id?: string | null
-        }
-        Update: {
-          department?: string | null
-          enabled?: boolean
-          id?: string
-          template_name?: string
-          updated_at?: string
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      letter_gard_versions: {
-        Row: {
-          actor: string
-          created_at: string
-          id: string
-          letter_id: string
-          reason: string
-          revision: number
-          snapshot: Json
-        }
-        Insert: {
-          actor: string
-          created_at?: string
-          id?: string
-          letter_id: string
-          reason: string
-          revision: number
-          snapshot: Json
-        }
-        Update: {
-          actor?: string
-          created_at?: string
-          id?: string
-          letter_id?: string
-          reason?: string
-          revision?: number
-          snapshot?: Json
-        }
-        Relationships: [
-          {
-            foreignKeyName: "letter_gard_versions_letter_id_fkey"
-            columns: ["letter_id"]
-            isOneToOne: false
-            referencedRelation: "letter_gard_letters"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       manpower_candidates: {
         Row: {
@@ -8123,86 +7634,6 @@ export type Database = {
           },
         ]
       }
-      practice_exam_results: {
-        Row: {
-          answers: Json
-          attempt_id: string
-          auto_submitted: boolean
-          candidate_id: string
-          correct_answers: number
-          created_at: string
-          elapsed_seconds: number
-          exam_mode: string
-          id: string
-          paper_code: string
-          penalty_marks: number
-          primary_language: string
-          proctoring_evidence: Json
-          registration_reference: string | null
-          score: number
-          secondary_language: string
-          submission_reason: string
-          topic_stats: Json
-          total_questions: number
-          unanswered_questions: number
-          wrong_answers: number
-        }
-        Insert: {
-          answers?: Json
-          attempt_id: string
-          auto_submitted?: boolean
-          candidate_id: string
-          correct_answers: number
-          created_at?: string
-          elapsed_seconds: number
-          exam_mode?: string
-          id?: string
-          paper_code?: string
-          penalty_marks?: number
-          primary_language: string
-          proctoring_evidence?: Json
-          registration_reference?: string | null
-          score: number
-          secondary_language: string
-          submission_reason?: string
-          topic_stats?: Json
-          total_questions: number
-          unanswered_questions: number
-          wrong_answers: number
-        }
-        Update: {
-          answers?: Json
-          attempt_id?: string
-          auto_submitted?: boolean
-          candidate_id?: string
-          correct_answers?: number
-          created_at?: string
-          elapsed_seconds?: number
-          exam_mode?: string
-          id?: string
-          paper_code?: string
-          penalty_marks?: number
-          primary_language?: string
-          proctoring_evidence?: Json
-          registration_reference?: string | null
-          score?: number
-          secondary_language?: string
-          submission_reason?: string
-          topic_stats?: Json
-          total_questions?: number
-          unanswered_questions?: number
-          wrong_answers?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "practice_exam_results_candidate_id_fkey"
-            columns: ["candidate_id"]
-            isOneToOne: false
-            referencedRelation: "education_support_registrations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       profile_verification_events: {
         Row: {
           actor: string
@@ -9788,135 +9219,6 @@ export type Database = {
           verified_at?: string | null
         }
         Relationships: []
-      }
-      startup_grant_tracker: {
-        Row: {
-          checked_docs: string[]
-          created_at: string
-          id: string
-          notes: string
-          scheme_id: string
-          status: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          checked_docs?: string[]
-          created_at?: string
-          id?: string
-          notes?: string
-          scheme_id: string
-          status?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Update: {
-          checked_docs?: string[]
-          created_at?: string
-          id?: string
-          notes?: string
-          scheme_id?: string
-          status?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      startup_valuation_reports: {
-        Row: {
-          balance_sheet: Json
-          calculated_valuation: number
-          category: string
-          client_id: string | null
-          company_name: string
-          created_at: string
-          entity_kind: string
-          funding_id: string | null
-          id: string
-          inputs: Json
-          owner_user_id: string
-          recommended_max: number
-          recommended_min: number
-          report_code: string
-          sector: string
-          signatures: Json
-          status: string
-          submitted_at: string | null
-          updated_at: string
-          valuation_result: Json
-          verified_at: string | null
-          verified_by: string | null
-          verified_valuation: number | null
-          verifier_notes: string
-        }
-        Insert: {
-          balance_sheet?: Json
-          calculated_valuation?: number
-          category?: string
-          client_id?: string | null
-          company_name?: string
-          created_at?: string
-          entity_kind?: string
-          funding_id?: string | null
-          id?: string
-          inputs?: Json
-          owner_user_id?: string
-          recommended_max?: number
-          recommended_min?: number
-          report_code?: string
-          sector?: string
-          signatures?: Json
-          status?: string
-          submitted_at?: string | null
-          updated_at?: string
-          valuation_result?: Json
-          verified_at?: string | null
-          verified_by?: string | null
-          verified_valuation?: number | null
-          verifier_notes?: string
-        }
-        Update: {
-          balance_sheet?: Json
-          calculated_valuation?: number
-          category?: string
-          client_id?: string | null
-          company_name?: string
-          created_at?: string
-          entity_kind?: string
-          funding_id?: string | null
-          id?: string
-          inputs?: Json
-          owner_user_id?: string
-          recommended_max?: number
-          recommended_min?: number
-          report_code?: string
-          sector?: string
-          signatures?: Json
-          status?: string
-          submitted_at?: string | null
-          updated_at?: string
-          valuation_result?: Json
-          verified_at?: string | null
-          verified_by?: string | null
-          verified_valuation?: number | null
-          verifier_notes?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "startup_valuation_reports_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "venture_clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "startup_valuation_reports_funding_id_fkey"
-            columns: ["funding_id"]
-            isOneToOne: false
-            referencedRelation: "inv_funding"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       support_chat_messages: {
         Row: {
@@ -11675,10 +10977,6 @@ export type Database = {
       }
       c_department_access: { Args: { _department: string }; Returns: boolean }
       c_staff_name: { Args: { _uid: string }; Returns: string }
-      can_manage_registration_request: {
-        Args: { _req_id: string }
-        Returns: boolean
-      }
       can_view_people_profiles: { Args: never; Returns: boolean }
       candidate_email: { Args: never; Returns: string }
       candidate_my_applications: { Args: never; Returns: Json }
@@ -11909,6 +11207,10 @@ export type Database = {
           role: string
           user_id: string
         }[]
+      }
+      crm_pipeline_stage: {
+        Args: { _lead: string; _ref: string; _stage: string }
+        Returns: string
       }
       crm_rank: { Args: { _role: string }; Returns: number }
       crm_reassign_leads: {
@@ -12175,20 +11477,6 @@ export type Database = {
       }
       email_mark_manual: { Args: { _id: string }; Returns: undefined }
       escalation_enabled: { Args: never; Returns: boolean }
-      exam_record_signal: {
-        Args: { _event: string; _kind: string; _note: string; _session: string }
-        Returns: Json
-      }
-      exam_save_scholarship_letter: {
-        Args: {
-          _approve?: boolean
-          _content: string
-          _id: string
-          _terms: string
-          _title: string
-        }
-        Returns: string
-      }
       fin_access: { Args: { _scope?: string }; Returns: boolean }
       fin_account_balances: {
         Args: never
@@ -12658,10 +11946,6 @@ export type Database = {
       letter_gard_admin: { Args: never; Returns: boolean }
       letter_gard_allowed: { Args: never; Returns: boolean }
       letter_gard_analytics: { Args: { _since?: string }; Returns: Json }
-      letter_gard_approve: {
-        Args: { _id: string; _issue_date?: string; _release_date?: string }
-        Returns: undefined
-      }
       letter_gard_attach: {
         Args: {
           _id: string
@@ -12672,21 +11956,6 @@ export type Database = {
           _type: string
         }
         Returns: undefined
-      }
-      letter_gard_can_read: { Args: { _id: string }; Returns: boolean }
-      letter_gard_code_slug: {
-        Args: { _fallback?: string; _label: string }
-        Returns: string
-      }
-      letter_gard_company_save: { Args: { _data: Json }; Returns: undefined }
-      letter_gard_contact_context: { Args: never; Returns: Json }
-      letter_gard_delete: {
-        Args: { _id: string; _reason: string }
-        Returns: undefined
-      }
-      letter_gard_dept_code: {
-        Args: { _category: string; _department: string }
-        Returns: string
       }
       letter_gard_files_for: {
         Args: { _id: string }
@@ -12709,68 +11978,38 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      letter_gard_fixed_code: {
-        Args: { _len: number; _v: string }
-        Returns: string
-      }
       letter_gard_grant: {
         Args: { _active: boolean; _email: string }
         Returns: undefined
       }
       letter_gard_hr: { Args: never; Returns: boolean }
-      letter_gard_layout_access: {
-        Args: { _enabled: boolean; _user_id: string }
-        Returns: undefined
-      }
       letter_gard_offers: {
         Args: never
         Returns: {
           approved_at: string | null
           approved_by: string | null
           category: string
-          cc: string
-          closing_text: string
           content: string
           created_at: string
           created_by: string
-          creator_designation: string
-          creator_email: string
-          creator_name: string
-          creator_phone: string
-          deleted_at: string | null
           department: string
           direction: string
           dispatch_mode: string
           dispatched_at: string | null
-          enclosures: string
           external_reference: string
           id: string
           issue_date: string
-          letter_details: Json
           letter_number: string | null
           letter_type: string
           note: string
           offer_snapshot: Json | null
           party: string
           received_date: string | null
-          recipient_address: string
           reference_number: string | null
-          release_date: string | null
-          revision: number
-          salutation: string
           signatory_id: string | null
           status: string
           title: string
-          updated_at: string
           valid_until: string | null
-          verification_hash: string
-          verifier_designation: string
-          verifier_email: string
-          verifier_name: string
-          verifier_phone: string
-          verifier_signature_image: string
-          verifier_signature_text: string
-          verifier_stamp_image: string
         }[]
         SetofOptions: {
           from: "*"
@@ -12779,85 +12018,34 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      letter_gard_receive: {
-        Args: { _delivery: Json; _id: string; _letter: Json }
-        Returns: string
-      }
-      letter_gard_record_delivery: {
-        Args: { _data: Json; _id: string }
-        Returns: string
-      }
-      letter_gard_ref_parts: {
-        Args: {
-          _category: string
-          _department: string
-          _document_type: string
-          _letter_type: string
-        }
-        Returns: string
-      }
-      letter_gard_ref_scope: {
-        Args: { _category: string; _letter_type?: string }
-        Returns: string
-      }
-      letter_gard_replace: {
-        Args: { _data: Json; _id: string; _reason: string }
-        Returns: undefined
-      }
       letter_gard_save: { Args: { _data: Json; _id: string }; Returns: string }
-      letter_gard_save_document: {
-        Args: { _data: Json; _id: string }
-        Returns: string
-      }
       letter_gard_search_offers: {
         Args: { _query: string }
         Returns: {
           approved_at: string | null
           approved_by: string | null
           category: string
-          cc: string
-          closing_text: string
           content: string
           created_at: string
           created_by: string
-          creator_designation: string
-          creator_email: string
-          creator_name: string
-          creator_phone: string
-          deleted_at: string | null
           department: string
           direction: string
           dispatch_mode: string
           dispatched_at: string | null
-          enclosures: string
           external_reference: string
           id: string
           issue_date: string
-          letter_details: Json
           letter_number: string | null
           letter_type: string
           note: string
           offer_snapshot: Json | null
           party: string
           received_date: string | null
-          recipient_address: string
           reference_number: string | null
-          release_date: string | null
-          revision: number
-          salutation: string
           signatory_id: string | null
           status: string
           title: string
-          updated_at: string
           valid_until: string | null
-          verification_hash: string
-          verifier_designation: string
-          verifier_email: string
-          verifier_name: string
-          verifier_phone: string
-          verifier_signature_image: string
-          verifier_signature_text: string
-          verifier_stamp_image: string
         }[]
         SetofOptions: {
           from: "*"
@@ -12870,25 +12058,7 @@ export type Database = {
         Args: { _id: string; _signatory: string }
         Returns: undefined
       }
-      letter_gard_signature_save: { Args: { _data: Json }; Returns: Json }
-      letter_gard_template_allowed: {
-        Args: { _template: string }
-        Returns: boolean
-      }
-      letter_gard_template_grant: {
-        Args: {
-          _department?: string
-          _email?: string
-          _enabled?: boolean
-          _template: string
-        }
-        Returns: undefined
-      }
       letter_gard_workspace: { Args: never; Returns: Json }
-      link_generated_volunteer: {
-        Args: { _user_id: string; _volunteer_id: string }
-        Returns: undefined
-      }
       manpower_client_candidates: {
         Args: never
         Returns: {
@@ -13299,10 +12469,6 @@ export type Database = {
           paid: number
           payment_pending: number
         }[]
-      }
-      registration_request_decide: {
-        Args: { _approve: boolean; _id: string; _note?: string }
-        Returns: undefined
       }
       request_act: {
         Args: {
@@ -13730,86 +12896,6 @@ export type Database = {
         }
       }
       uploaded_files_retry: { Args: { _ids: string[] }; Returns: number }
-      valuation_report_request_verification: {
-        Args: { _report_id: string }
-        Returns: {
-          balance_sheet: Json
-          calculated_valuation: number
-          category: string
-          client_id: string | null
-          company_name: string
-          created_at: string
-          entity_kind: string
-          funding_id: string | null
-          id: string
-          inputs: Json
-          owner_user_id: string
-          recommended_max: number
-          recommended_min: number
-          report_code: string
-          sector: string
-          signatures: Json
-          status: string
-          submitted_at: string | null
-          updated_at: string
-          valuation_result: Json
-          verified_at: string | null
-          verified_by: string | null
-          verified_valuation: number | null
-          verifier_notes: string
-        }
-        SetofOptions: {
-          from: "*"
-          to: "startup_valuation_reports"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
-      valuation_report_verify: {
-        Args: {
-          _decision: string
-          _designation: string
-          _remarks?: string
-          _report_id: string
-          _role: string
-          _signature_image?: string
-          _signature_text?: string
-          _signer_name: string
-          _verified_valuation: number
-        }
-        Returns: {
-          balance_sheet: Json
-          calculated_valuation: number
-          category: string
-          client_id: string | null
-          company_name: string
-          created_at: string
-          entity_kind: string
-          funding_id: string | null
-          id: string
-          inputs: Json
-          owner_user_id: string
-          recommended_max: number
-          recommended_min: number
-          report_code: string
-          sector: string
-          signatures: Json
-          status: string
-          submitted_at: string | null
-          updated_at: string
-          valuation_result: Json
-          verified_at: string | null
-          verified_by: string | null
-          verified_valuation: number | null
-          verifier_notes: string
-        }
-        SetofOptions: {
-          from: "*"
-          to: "startup_valuation_reports"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
       venture_can_see: { Args: { _client: string }; Returns: boolean }
       venture_can_see_ops: { Args: { _client: string }; Returns: boolean }
       venture_can_work: { Args: { _client: string }; Returns: boolean }
