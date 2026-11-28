@@ -139,6 +139,13 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
       });
       setSubmitting(false);
       if (res.result) {
+        if (res.result.auto_submitted) {
+          window.__lovableEvents?.track?.("project.exam_auto_submitted", {
+            mode,
+            cause: /camera|face/i.test(res.result.submission_reason) ? "camera" : /sound|voice|microphone/i.test(res.result.submission_reason) ? "audio" : /key/i.test(res.result.submission_reason) ? "keyboard" : /time/i.test(res.result.submission_reason) ? "timeout" : /tab|hidden/i.test(res.result.submission_reason) ? "tab" : /fullscreen/i.test(res.result.submission_reason) ? "fullscreen" : "other",
+            elapsed_seconds: res.result.elapsed_seconds,
+          });
+        }
         setResult(res.result);
         setStep("result");
       } else {
@@ -162,6 +169,11 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
         recorded = await signalFn({ data: { token, sessionId: sessionIdRef.current, eventId: crypto.randomUUID(), kind: ev.reason, note: ev.reason === "faces" ? "Camera face interruption" : ev.reason === "sound" ? "Microphone sound interruption" : "Camera or microphone monitoring stopped" } });
         setDeadline(new Date(recorded.deadline).getTime());
         setFaceWarnings(recorded.faceWarnings); setSoundWarnings(recorded.soundWarnings);
+        if (recorded.action !== "ignore") window.__lovableEvents?.track?.("project.exam_proctor_signal", {
+          mode, source: ev.reason === "faces" ? "camera" : ev.reason === "sound" ? "audio" : "device",
+          action: recorded.action, face_warnings: recorded.faceWarnings, audio_warnings: recorded.soundWarnings,
+          key_warnings: recorded.keyWarnings, penalty_seconds: recorded.penaltySeconds,
+        });
       } catch { setPaperError("Warning could not sync. Please keep this page open."); signalBusy.current = false; return; }
       signalBusy.current = false;
       if (ev.reason === "device") {
@@ -221,7 +233,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
         });
       }
     },
-    [finishExam, signalFn, step, token, uploadEvidenceFn],
+    [finishExam, signalFn, step, token, uploadEvidenceFn, mode],
   );
 
   const handleAutoCapture = useCallback(
@@ -309,6 +321,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
       signalBusy.current = false;
       const outcome = keyViolationOutcome(sig.keyWarnings - 1);
       setKeyWarnings(outcome.count);
+      window.__lovableEvents?.track?.("project.exam_proctor_signal", { mode, source: "keyboard", action: sig.action, face_warnings: sig.faceWarnings, audio_warnings: sig.soundWarnings, key_warnings: sig.keyWarnings, penalty_seconds: sig.penaltySeconds });
       evidenceLogRef.current.push({ kind: "key", note: `Blocked key "${e.key}" (warning ${outcome.count}/${EXAM_RULES.maxKeyWarnings})`, at: new Date().toISOString() });
       if (outcome.action === "submit") {
         void finishExam(true, `4th disallowed key warning ("${e.key}").`, {
@@ -327,9 +340,15 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [step, questions, currentIdx, highlight, keyWarnings, finishExam, proofAlert, signalFn, token]);
+  }, [step, questions, currentIdx, highlight, keyWarnings, finishExam, proofAlert, signalFn, token, mode]);
 
   async function startExam() {
+    if (!proctor.ready || !proctor.camOk || !proctor.micOk || !proctor.stream || proctor.stream.getTracks().some(track => track.readyState !== "live")) {
+      setPaperError("Camera and microphone checks must pass before you start. Please retry the device check.");
+      setStep("preflight");
+      proctor.stop();
+      return;
+    }
     setLoadingPaper(true);
     setPaperError("");
     const res = await loadPaperFn({ data: { token, mode } });

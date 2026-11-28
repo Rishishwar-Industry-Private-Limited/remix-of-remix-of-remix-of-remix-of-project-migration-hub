@@ -1,11 +1,11 @@
 {
-  "asset_id": "4f37d5de-f6bb-4598-b9fd-6bdcffaa008e",
-  "content_type": "font/ttf",
-  "created_at": "2026-11-25T05:07:25Z",
+  "version": 1,
+  "asset_id": "b241f188-d664-49ef-921f-d617779efc94",
+  "project_id": "34f1f9f0-0bf7-4fdb-a357-470698dcca0d",
+  "url": "/__l5e/assets-v1/b241f188-d664-49ef-921f-d617779efc94/noto-devanagari-bold.ttf",
+  "r2_key": "a/v1/34f1f9f0-0bf7-4fdb-a357-470698dcca0d/b241f188-d664-49ef-921f-d617779efc94/noto-devanagari-bold.ttf",
   "original_filename": "noto-devanagari-bold.ttf",
-  "project_id": "c4082a6b-8b17-42a1-9a6f-c685f0788237",
-  "r2_key": "a/v1/c4082a6b-8b17-42a1-9a6f-c685f0788237/4f37d5de-f6bb-4598-b9fd-6bdcffaa008e/noto-devanagari-bold.ttf",
   "size": 225748,
-  "url": "/__l5e/assets-v1/4f37d5de-f6bb-4598-b9fd-6bdcffaa008e/noto-devanagari-bold.ttf",
-  "version": 1
+  "content_type": "font/ttf",
+  "created_at": "2026-11-28T06:00:55Z"
 }

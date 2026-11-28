@@ -28,7 +28,7 @@ export function slipVerifyUrl(token: string, origin?: string) {
 }
 
 export async function qrDataUrl(url: string): Promise<string> {
-  return QRCode.toDataURL(url, { width: 132, margin: 1, errorCorrectionLevel: "M" });
+  return QRCode.toDataURL(url, { width: 528, margin: 4, errorCorrectionLevel: "M" });
 }
 
 export async function qrVerificationHtml(url: string, heading: string, code: string) {

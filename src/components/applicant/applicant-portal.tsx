@@ -81,7 +81,7 @@ export function ApplicantPortal({ initialReference = "" }: { initialReference?: 
           </div>
         </div>
 
-        <p className="text-sm font-semibold">{result.exam.category.label} · Applied for: {result.exam.category.applicationType} · {result.exam.category.sector}</p>
+        <p className="text-sm font-semibold">{result.exam.category.label} · Applied for: {result.exam.category.applicationLabel}{result.exam.category.sector && ` · ${result.exam.category.sector}`}</p>
         {!result.exam.paymentVerified ? (
           <div className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
             <Lock className="mt-0.5 size-4 shrink-0" />

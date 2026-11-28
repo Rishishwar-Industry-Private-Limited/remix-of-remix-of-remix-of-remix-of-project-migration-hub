@@ -10,6 +10,6 @@ describe("scholarship exam rules", () => {
     expect(qualifiesForCongratulations("mock", 100, 50)).toBe(false);
   });
   it("automatically selects class 4 from the application", () => {
-    expect(applicationExam({ student_category: "school", current_class: "4", course_name: null, education_sector: null, application_type: "scholarship_25k" })).toEqual({ category: "school", level: "4", label: "Class 4", applicationType: "scholarship_25k", sector: "" });
+    expect(applicationExam({ student_category: "school", current_class: "4", course_name: null, education_sector: null, application_type: "scholarship_25k" })).toEqual({ category: "school", level: "4", label: "Class 4", applicationType: "scholarship_25k", applicationLabel: "Scholarship up to ₹25,000", sector: "" });
   });
 });

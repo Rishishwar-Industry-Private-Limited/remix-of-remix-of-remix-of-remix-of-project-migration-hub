@@ -131,6 +131,10 @@ export function useExamProctoring(
       });
       if (ticket !== genRef.current) { release(); return; }
 
+      const cameraTrack = media.getVideoTracks()[0];
+      const microphoneTrack = media.getAudioTracks()[0];
+      if (!cameraTrack || !microphoneTrack || cameraTrack.readyState !== "live" || microphoneTrack.readyState !== "live") throw new Error("Devices unavailable");
+
       audio = new AudioContext();
       await audio.resume();
       const analyser = audio.createAnalyser();
@@ -204,6 +208,7 @@ export function useExamProctoring(
       setCamOk(true);
       setStream(media);
       setReady(true);
+      window.__lovableEvents?.track?.("project.exam_device_check", { outcome: "passed", camera_access: true, microphone_access: true });
 
       const samples = new Float32Array(analyser.fftSize);
       media.getTracks().forEach((t) =>
@@ -255,6 +260,7 @@ export function useExamProctoring(
     } catch {
       release();
       if (ticket === genRef.current) {
+        window.__lovableEvents?.track?.("project.exam_device_check", { outcome: "failed", camera_access: false, microphone_access: false });
         setError("Camera, microphone, or face detection is unavailable. Please allow browser permissions and retry.");
       }
     } finally {

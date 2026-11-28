@@ -1,5 +1,8 @@
 # Exam Panel Integration Roadmap
 
+- [ ] Track camera/audio interruptions, server-confirmed warning counts, time penalties and successful automatic submissions through built-in analytics (no applicant identity or proof media).
+- [ ] Verify pre-exam permissions/device checks, blocked access on denial and successful checks before starting.
+
 - [ ] Auto-select exam category/class/course from the application and enforce matching questions server-side; admin question categorisation.
 - [ ] Queue editable congratulations letters for final scores >=80%; Admin sets scholarship and approves transactional Letter Gard numbering; applicant approved PDF with QR.
 - [ ] Dummy-test category isolation, threshold, edit/approval permissions, numbering, applicant letter access and PDF.

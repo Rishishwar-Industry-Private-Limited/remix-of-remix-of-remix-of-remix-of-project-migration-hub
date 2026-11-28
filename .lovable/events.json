@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.exam_auto_submitted": {
+      "event_schema_version": 1,
+      "description": "An automatic exam submission is successfully saved; uses a non-personal reason category and elapsed seconds.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "cause": {
+            "enum": [
+              "camera",
+              "audio",
+              "keyboard",
+              "timeout",
+              "tab",
+              "fullscreen",
+              "other"
+            ],
+            "type": "string"
+          },
+          "elapsed_seconds": {
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "mock",
+              "final"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "cause",
+          "elapsed_seconds"
+        ],
+        "type": "object"
+      }
+    },
+    "project.exam_device_check": {
+      "event_schema_version": 1,
+      "description": "The existing pre-exam device check passes or fails permissions/device access; no photos, audio, names or applicant IDs are collected.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "camera_access": {
+            "type": "boolean"
+          },
+          "microphone_access": {
+            "type": "boolean"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "camera_access",
+          "microphone_access"
+        ],
+        "type": "object"
+      }
+    },
+    "project.exam_proctor_signal": {
+      "event_schema_version": 1,
+      "description": "A camera, audio, device or keyboard signal is confirmed by the exam server; includes warning counters and counted time penalties.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "warn",
+              "warn-penalty",
+              "reminder",
+              "submit"
+            ],
+            "type": "string"
+          },
+          "audio_warnings": {
+            "type": "integer"
+          },
+          "face_warnings": {
+            "type": "integer"
+          },
+          "key_warnings": {
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "mock",
+              "final"
+            ],
+            "type": "string"
+          },
+          "penalty_seconds": {
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "camera",
+              "audio",
+              "device",
+              "keyboard"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "source",
+          "action",
+          "face_warnings",
+          "audio_warnings",
+          "key_warnings",
+          "penalty_seconds"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
