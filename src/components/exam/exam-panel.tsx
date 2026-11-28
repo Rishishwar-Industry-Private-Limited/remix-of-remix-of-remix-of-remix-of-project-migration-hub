@@ -5,6 +5,7 @@ import { AlertTriangle, Camera, CheckCircle2, Clock, Keyboard, LoaderCircle, Mic
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useExamProctoring, type ProctorEvent } from "@/hooks/use-exam-proctoring";
+import { hasLiveExamDevices } from "@/lib/exam/device-check";
 import {
   EXAM_RULES, EXAM_THEMES, examKeyAction, examPhase, keyViolationOutcome, moveHighlight,
   paperBlueprint, remainingSeconds,
@@ -343,7 +344,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
   }, [step, questions, currentIdx, highlight, keyWarnings, finishExam, proofAlert, signalFn, token, mode]);
 
   async function startExam() {
-    if (!proctor.ready || !proctor.camOk || !proctor.micOk || !proctor.stream || proctor.stream.getTracks().some(track => track.readyState !== "live")) {
+    if (!proctor.ready || !proctor.camOk || !proctor.micOk || !hasLiveExamDevices(proctor.stream?.getTracks() ?? [])) {
       setPaperError("Camera and microphone checks must pass before you start. Please retry the device check.");
       setStep("preflight");
       proctor.stop();

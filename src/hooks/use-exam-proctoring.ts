@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { assessCameraFrame, detectsSecondFace, detectsSound } from "@/lib/exam/rules";
+import { hasLiveExamDevices } from "@/lib/exam/device-check";
 
 export type ProctorEvent = {
   reason: "faces" | "sound" | "device";
@@ -131,9 +132,7 @@ export function useExamProctoring(
       });
       if (ticket !== genRef.current) { release(); return; }
 
-      const cameraTrack = media.getVideoTracks()[0];
-      const microphoneTrack = media.getAudioTracks()[0];
-      if (!cameraTrack || !microphoneTrack || cameraTrack.readyState !== "live" || microphoneTrack.readyState !== "live") throw new Error("Devices unavailable");
+      if (!hasLiveExamDevices(media.getTracks())) throw new Error("Devices unavailable");
 
       audio = new AudioContext();
       await audio.resume();

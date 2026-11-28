@@ -1,11 +1,14 @@
 # Exam Panel Integration Roadmap
 
-- [ ] Track camera/audio interruptions, server-confirmed warning counts, time penalties and successful automatic submissions through built-in analytics (no applicant identity or proof media).
-- [ ] Verify pre-exam permissions/device checks, blocked access on denial and successful checks before starting.
+- [x] Next step after this remix: complete applicant-to-admin scholarship approval testing, then physical camera/microphone testing before publishing.
 
-- [ ] Auto-select exam category/class/course from the application and enforce matching questions server-side; admin question categorisation.
-- [ ] Queue editable congratulations letters for final scores >=80%; Admin sets scholarship and approves transactional Letter Gard numbering; applicant approved PDF with QR.
-- [ ] Dummy-test category isolation, threshold, edit/approval permissions, numbering, applicant letter access and PDF.
+- [x] Track camera/audio interruptions, server-confirmed warning counts, time penalties and successful automatic submissions through built-in analytics (no applicant identity or proof media); browser tracking calls verified with dummy camera/audio signals.
+- [x] Verify pre-exam permissions/device checks, blocked access on denial and successful checks before starting; browser flow verified and 3 live-device guard tests pass.
+
+- [x] Auto-select exam category/class/course from the application and enforce matching questions server-side; admin question categorisation.
+- [x] Queue editable congratulations letters for final scores >=80%; Admin sets scholarship and approves transactional Letter Gard numbering; applicant approved PDF with QR.
+- [x] Dummy-test category isolation, threshold, edit/approval permissions, numbering, applicant letter access and PDF; mock 100% and final 79.5% do not queue letters, final 80% does; duplicate issuance and unsigned approval rejected. Test records absent in this remix. Focused suite: 23 passed.
+- [ ] Scan the printed congratulations-letter QR on a physical phone; blocked on physical-device access. PDF downloaded and verification destination checked, but automated image decoding did not succeed before the QR resolution/quiet-zone improvement.
 
 - [x] Apply and test confirmed camera/sound warning 4 submission: first warning free, later warnings deduct 3 minutes, gaps 5/3/2 minutes, 15-second free reminders, minimum 8-minute protection; 14 tests pass, live dummy sound + controlled face signals verified, persisted timestamps advanced only on test sessions, both results read back after login.
 - [x] Change keyboard auto-submit to warning 4 and verify the live flow (three warnings continue, fourth saves result; 14 rule tests pass).
