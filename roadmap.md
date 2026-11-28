@@ -3,7 +3,8 @@
 ## Education applicant test login — 28 November 2026
 - [x] Create one isolated, clearly marked, zero-fee Education test applicant through migration; no real payment, receipt, CRM lead or numbering generated; existing acknowledgement + mobile login reused. Keep this user-requested dummy for their device trial.
 - [x] Browser verified wrong mobile rejected, correct login, Class 4 mock/final availability, no receipt and consent-gated mock instructions; zero exam sessions/results created, both attempts remain unused; no browser errors.
-- [ ] Form creation/editing, stage/department/evaluator routing, My Juries and expanded Admin/startup/investor/mentor powers: held until the user is asked and approves the next scope; no Education jury/pitch workflow now.
+- [ ] Build Admin form/field/stage configuration drafts and My Juries panel drafts; jury choices use only active company staff (Sales, HR and other departments). User approved this scope; no Education jury/pitch/evaluation workflow.
+- [ ] Verify draft editing and staff filtering with focused tests; database activation and single-primary-admin/sub-admin enforcement deferred at user request.
 
 
 ## Connected database completion — 28 November 2026
