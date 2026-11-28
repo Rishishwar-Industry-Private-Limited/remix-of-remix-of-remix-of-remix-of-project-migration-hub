@@ -38,7 +38,10 @@ export type Database = {
           admin_decided_by: string | null
           admin_note: string | null
           admin_status: string
+          application_code: string | null
           created_at: string
+          credentials_generated_at: string | null
+          credentials_generated_by: string | null
           email: string | null
           full_name: string
           id: string
@@ -46,9 +49,12 @@ export type Database = {
           mapped_staff_id: string | null
           phone: string | null
           referral_code: string | null
+          source_id: string | null
+          source_table: string | null
           staff_decided_at: string | null
           staff_note: string | null
           staff_status: string
+          target_department: string | null
           updated_at: string
           user_id: string
           user_type: string
@@ -58,7 +64,10 @@ export type Database = {
           admin_decided_by?: string | null
           admin_note?: string | null
           admin_status?: string
+          application_code?: string | null
           created_at?: string
+          credentials_generated_at?: string | null
+          credentials_generated_by?: string | null
           email?: string | null
           full_name?: string
           id?: string
@@ -66,9 +75,12 @@ export type Database = {
           mapped_staff_id?: string | null
           phone?: string | null
           referral_code?: string | null
+          source_id?: string | null
+          source_table?: string | null
           staff_decided_at?: string | null
           staff_note?: string | null
           staff_status?: string
+          target_department?: string | null
           updated_at?: string
           user_id: string
           user_type: string
@@ -78,7 +90,10 @@ export type Database = {
           admin_decided_by?: string | null
           admin_note?: string | null
           admin_status?: string
+          application_code?: string | null
           created_at?: string
+          credentials_generated_at?: string | null
+          credentials_generated_by?: string | null
           email?: string | null
           full_name?: string
           id?: string
@@ -86,9 +101,12 @@ export type Database = {
           mapped_staff_id?: string | null
           phone?: string | null
           referral_code?: string | null
+          source_id?: string | null
+          source_table?: string | null
           staff_decided_at?: string | null
           staff_note?: string | null
           staff_status?: string
+          target_department?: string | null
           updated_at?: string
           user_id?: string
           user_type?: string
@@ -5682,6 +5700,33 @@ export type Database = {
         }
         Relationships: []
       }
+      letter_gard_template_access: {
+        Row: {
+          department: string | null
+          enabled: boolean
+          id: string
+          template_name: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          department?: string | null
+          enabled?: boolean
+          id?: string
+          template_name: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          department?: string | null
+          enabled?: boolean
+          id?: string
+          template_name?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       manpower_candidates: {
         Row: {
           client_feedback: string
@@ -9220,6 +9265,120 @@ export type Database = {
         }
         Relationships: []
       }
+      startup_grant_tracker: {
+        Row: {
+          checked_docs: string[]
+          created_at: string
+          id: string
+          notes: string
+          scheme_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          checked_docs?: string[]
+          created_at?: string
+          id?: string
+          notes?: string
+          scheme_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          checked_docs?: string[]
+          created_at?: string
+          id?: string
+          notes?: string
+          scheme_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      startup_valuation_reports: {
+        Row: {
+          balance_sheet: Json
+          calculated_valuation: number
+          category: string
+          client_id: string | null
+          company_name: string
+          created_at: string
+          entity_kind: string
+          funding_id: string | null
+          id: string
+          inputs: Json
+          owner_user_id: string
+          recommended_max: number
+          recommended_min: number
+          report_code: string
+          sector: string
+          signatures: Json
+          status: string
+          submitted_at: string | null
+          updated_at: string
+          valuation_result: Json
+          verified_at: string | null
+          verified_by: string | null
+          verified_valuation: number | null
+          verifier_notes: string
+        }
+        Insert: {
+          balance_sheet?: Json
+          calculated_valuation?: number
+          category?: string
+          client_id?: string | null
+          company_name?: string
+          created_at?: string
+          entity_kind?: string
+          funding_id?: string | null
+          id?: string
+          inputs?: Json
+          owner_user_id?: string
+          recommended_max?: number
+          recommended_min?: number
+          report_code?: string
+          sector?: string
+          signatures?: Json
+          status?: string
+          submitted_at?: string | null
+          updated_at?: string
+          valuation_result?: Json
+          verified_at?: string | null
+          verified_by?: string | null
+          verified_valuation?: number | null
+          verifier_notes?: string
+        }
+        Update: {
+          balance_sheet?: Json
+          calculated_valuation?: number
+          category?: string
+          client_id?: string | null
+          company_name?: string
+          created_at?: string
+          entity_kind?: string
+          funding_id?: string | null
+          id?: string
+          inputs?: Json
+          owner_user_id?: string
+          recommended_max?: number
+          recommended_min?: number
+          report_code?: string
+          sector?: string
+          signatures?: Json
+          status?: string
+          submitted_at?: string | null
+          updated_at?: string
+          valuation_result?: Json
+          verified_at?: string | null
+          verified_by?: string | null
+          verified_valuation?: number | null
+          verifier_notes?: string
+        }
+        Relationships: []
+      }
       support_chat_messages: {
         Row: {
           body: string
@@ -10977,6 +11136,10 @@ export type Database = {
       }
       c_department_access: { Args: { _department: string }; Returns: boolean }
       c_staff_name: { Args: { _uid: string }; Returns: string }
+      can_manage_registration_request: {
+        Args: { _req_id: string }
+        Returns: boolean
+      }
       can_view_people_profiles: { Args: never; Returns: boolean }
       candidate_email: { Args: never; Returns: string }
       candidate_my_applications: { Args: never; Returns: Json }
@@ -12058,7 +12221,24 @@ export type Database = {
         Args: { _id: string; _signatory: string }
         Returns: undefined
       }
+      letter_gard_template_allowed: {
+        Args: { _template: string }
+        Returns: boolean
+      }
+      letter_gard_template_grant: {
+        Args: {
+          _department?: string
+          _email?: string
+          _enabled?: boolean
+          _template: string
+        }
+        Returns: undefined
+      }
       letter_gard_workspace: { Args: never; Returns: Json }
+      link_generated_volunteer: {
+        Args: { _user_id: string; _volunteer_id: string }
+        Returns: undefined
+      }
       manpower_client_candidates: {
         Args: never
         Returns: {
@@ -12469,6 +12649,10 @@ export type Database = {
           paid: number
           payment_pending: number
         }[]
+      }
+      registration_request_decide: {
+        Args: { _approve: boolean; _id: string; _note?: string }
+        Returns: undefined
       }
       request_act: {
         Args: {
@@ -12896,6 +13080,41 @@ export type Database = {
         }
       }
       uploaded_files_retry: { Args: { _ids: string[] }; Returns: number }
+      valuation_report_request_verification: {
+        Args: { _report_id: string }
+        Returns: {
+          balance_sheet: Json
+          calculated_valuation: number
+          category: string
+          client_id: string | null
+          company_name: string
+          created_at: string
+          entity_kind: string
+          funding_id: string | null
+          id: string
+          inputs: Json
+          owner_user_id: string
+          recommended_max: number
+          recommended_min: number
+          report_code: string
+          sector: string
+          signatures: Json
+          status: string
+          submitted_at: string | null
+          updated_at: string
+          valuation_result: Json
+          verified_at: string | null
+          verified_by: string | null
+          verified_valuation: number | null
+          verifier_notes: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "startup_valuation_reports"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       venture_can_see: { Args: { _client: string }; Returns: boolean }
       venture_can_see_ops: { Args: { _client: string }; Returns: boolean }
       venture_can_work: { Args: { _client: string }; Returns: boolean }
