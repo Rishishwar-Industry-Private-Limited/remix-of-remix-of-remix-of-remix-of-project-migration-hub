@@ -1,5 +1,11 @@
 # Exam Panel Integration Roadmap
 
+## Connected database completion — 28 November 2026
+- [ ] Inventory and remove only confirmed leftover test submissions and their dependent queues; preserve existing records and numbering counters.
+- [ ] Verify connected database setup and record any outstanding configuration or permission issues.
+- [ ] Test signed-in Admin, CRM, HR and exam management with authorized access; clean up any new test records.
+- [ ] Run focused regression tests and deliver a complete testing/cleanup report with explicit limitations.
+
 - [x] Next step after this remix: complete applicant-to-admin scholarship approval testing, then physical camera/microphone testing before publishing.
 
 - [x] Track camera/audio interruptions, server-confirmed warning counts, time penalties and successful automatic submissions through built-in analytics (no applicant identity or proof media); browser tracking calls verified with dummy camera/audio signals.
