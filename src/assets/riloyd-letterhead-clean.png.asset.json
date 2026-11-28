@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "d53ded53-a752-42a4-92fb-d632d5f36308",
-  "project_id": "34f1f9f0-0bf7-4fdb-a357-470698dcca0d",
-  "url": "/__l5e/assets-v1/d53ded53-a752-42a4-92fb-d632d5f36308/riloyd-letterhead-clean.png",
-  "r2_key": "a/v1/34f1f9f0-0bf7-4fdb-a357-470698dcca0d/d53ded53-a752-42a4-92fb-d632d5f36308/riloyd-letterhead-clean.png",
-  "original_filename": "riloyd-letterhead-clean.png",
-  "size": 601309,
   "content_type": "image/png",
-  "created_at": "2026-11-28T05:59:51Z"
+  "created_at": "2026-11-28T05:59:51Z",
+  "original_filename": "riloyd-letterhead-clean.png",
+  "project_id": "3478106d-ed15-4c21-a3b0-87ceb7df191e",
+  "r2_key": "a/v1/3478106d-ed15-4c21-a3b0-87ceb7df191e/d53ded53-a752-42a4-92fb-d632d5f36308/riloyd-letterhead-clean.png",
+  "size": 601309,
+  "url": "/__l5e/assets-v1/d53ded53-a752-42a4-92fb-d632d5f36308/riloyd-letterhead-clean.png",
+  "version": 1
 }
