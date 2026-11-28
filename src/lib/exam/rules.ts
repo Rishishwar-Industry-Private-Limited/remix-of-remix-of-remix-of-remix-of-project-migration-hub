@@ -30,10 +30,10 @@ export const EXAM_RULES = {
   correct: 2,
   wrong: -1.5,
   unanswered: 0,
-  penaltySeconds: 5 * 60,
+  penaltySeconds: 3 * 60,
   penaltyMarks: 3,
   maxKeyWarnings: 4, // First three warn; fourth auto-submits.
-  maxProctorWarnings: 2, // 1st warn + 5 min penalty, 2nd direct auto-submit
+  maxProctorWarnings: 4, // First warning free; spaced warnings; fourth submits.
 } as const;
 
 export function examPhase(secondsRemaining: number) {
@@ -99,11 +99,11 @@ export function keyViolationOutcome(previousCount: number): { count: number; act
   return { count, action: count === 1 ? "warn1" : "warn2" };
 }
 
-// Human/Face or Sound interruption: 1st warning + 5 min penalty, 2nd direct auto-submit
-export function proctorViolationOutcome(previousCount: number): { count: number; action: "warn-penalty" | "submit" } {
+// Timing is enforced separately using persisted server timestamps.
+export function proctorViolationOutcome(previousCount: number): { count: number; action: "warn" | "warn-penalty" | "submit" } {
   const count = previousCount + 1;
   if (count >= EXAM_RULES.maxProctorWarnings) return { count, action: "submit" };
-  return { count, action: "warn-penalty" };
+  return { count, action: count === 1 ? "warn" : "warn-penalty" };
 }
 
 export type CameraPreflightStatus = "ready" | "unusable-frame" | "no-face" | "multiple-faces";

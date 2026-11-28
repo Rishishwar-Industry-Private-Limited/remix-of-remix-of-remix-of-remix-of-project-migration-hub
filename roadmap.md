@@ -1,6 +1,6 @@
 # Exam Panel Integration Roadmap
 
-- [ ] Update camera/sound escalation: first warning free, subsequent counted warnings deduct 3 minutes, gaps of 5/3/2 minutes, 15-second repeat reminders, minimum 8-minute protection; waiting for final-warning count (4 or 6).
+- [x] Apply and test confirmed camera/sound warning 4 submission: first warning free, later warnings deduct 3 minutes, gaps 5/3/2 minutes, 15-second free reminders, minimum 8-minute protection; 14 tests pass, live dummy sound + controlled face signals verified, persisted timestamps advanced only on test sessions, both results read back after login.
 - [x] Change keyboard auto-submit to warning 4 and verify the live flow (three warnings continue, fourth saves result; 14 rule tests pass).
 - [x] Recommend next step after remix: finish warning policy and test camera/mic using a dummy applicant before publishing.
 

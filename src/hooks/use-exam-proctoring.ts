@@ -32,7 +32,7 @@ export function useExamProctoring(
   onViolationRef.current = onViolation;
   const onAutoCaptureRef = useRef(onAutoCapture);
   onAutoCaptureRef.current = onAutoCapture;
-  const cooldownRef = useRef(0);
+  const cooldownRef = useRef({ faces: 0, sound: 0 });
   const recentAudio = useRef<Blob[]>([]);
   const recordingMime = useRef<"audio/webm" | "audio/ogg" | "audio/mp4" | null>(null);
 
@@ -225,21 +225,19 @@ export function useExamProctoring(
           onViolationRef.current({ reason: "device", at: new Date().toISOString() });
           return;
         }
-        if (Date.now() < cooldownRef.current) return;
         try {
-          if (video.readyState >= 2 && detectsSecondFace(detector.detectForVideo(video, performance.now()).detections.length)) {
-            cooldownRef.current = Date.now() + 6000;
+          if (Date.now() >= cooldownRef.current.faces && video.readyState >= 2 && detectsSecondFace(detector.detectForVideo(video, performance.now()).detections.length)) {
+            cooldownRef.current.faces = Date.now() + 15_000;
             const snap = capturePhoto();
             onViolationRef.current({
               reason: "faces",
               ...(snap ? { photoDataUrl: snap.dataUrl, photoBase64: snap.base64 } : {}),
               at: new Date().toISOString(),
             });
-            return;
           }
           analyser.getFloatTimeDomainData(samples);
-          if (detectsSound(samples)) {
-            cooldownRef.current = Date.now() + 6000;
+          if (Date.now() >= cooldownRef.current.sound && detectsSound(samples)) {
+            cooldownRef.current.sound = Date.now() + 15_000;
             const snap = capturePhoto();
             void recordAudio(media, 2500).then((clip) => {
               onViolationRef.current({

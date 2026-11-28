@@ -322,7 +322,7 @@ export const recordExamSignal = createServerFn({ method: "POST" })
     if (!session) throw new Error("Invalid exam session");
     const { data: signal, error } = await supabaseAdmin.rpc("exam_record_signal", { _session: session.id, _event: data.eventId, _kind: data.kind, _note: data.note });
     if (error) throw new Error("Could not record exam warning");
-    return signal as { deadline: string; faceWarnings: number; soundWarnings: number; keyWarnings: number; action: string };
+    return signal as { deadline: string; faceWarnings: number; soundWarnings: number; keyWarnings: number; action: string; penaltySeconds: number; nextWarningAt: string | null };
   });
 
 export const saveExamProgress = createServerFn({ method: "POST" })

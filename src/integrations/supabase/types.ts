@@ -2637,10 +2637,14 @@ export type Database = {
           candidate_id: string
           deadline: string
           exam_mode: string
+          face_signal_at: string | null
+          face_warning_at: string | null
           face_warnings: number
           id: string
           key_warnings: number
           questions: Json
+          sound_signal_at: string | null
+          sound_warning_at: string | null
           sound_warnings: number
           started_at: string
           submission_reason: string
@@ -2651,10 +2655,14 @@ export type Database = {
           candidate_id: string
           deadline?: string
           exam_mode: string
+          face_signal_at?: string | null
+          face_warning_at?: string | null
           face_warnings?: number
           id?: string
           key_warnings?: number
           questions: Json
+          sound_signal_at?: string | null
+          sound_warning_at?: string | null
           sound_warnings?: number
           started_at?: string
           submission_reason?: string
@@ -2665,10 +2673,14 @@ export type Database = {
           candidate_id?: string
           deadline?: string
           exam_mode?: string
+          face_signal_at?: string | null
+          face_warning_at?: string | null
           face_warnings?: number
           id?: string
           key_warnings?: number
           questions?: Json
+          sound_signal_at?: string | null
+          sound_warning_at?: string | null
           sound_warnings?: number
           started_at?: string
           submission_reason?: string

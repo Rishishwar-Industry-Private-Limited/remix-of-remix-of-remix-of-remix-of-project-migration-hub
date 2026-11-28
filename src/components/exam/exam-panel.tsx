@@ -173,6 +173,8 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
         return;
       }
 
+      if (recorded.action === "ignore") return;
+
       // Upload proof privately in background
       if (ev.photoBase64) {
         pendingProofs.current.push(uploadEvidenceFn({
@@ -189,45 +191,34 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
         }));
       }
 
-      if (ev.reason === "faces") {
-        const outcome = { action: recorded.action };
-        if (outcome.action === "warn-penalty") {
-          setProofAlert({
-            title: "Warning 1/2: Another Person Detected (-5 Min Penalty)",
-            message: "कैमरे में आपके अलावा कोई अन्य व्यक्ति दिखा है। आपके समय में से 5 मिनट की कटौती की गई है। दूसरी बार ऐसा होने पर परीक्षा तुरंत स्वतः सबमिट हो जाएगी।",
-            autoSubmitted: false,
-            ...(ev.photoDataUrl ? { photoDataUrl: ev.photoDataUrl } : {}),
-          });
-        } else {
-          void finishExam(true, "Second human/face interruption detected on camera.", {
-            title: "Exam Auto-Submitted (2nd Camera Interruption)",
-            message: "दूसरी बार कैमरे में अन्य व्यक्ति / मानवीय हस्तक्षेप दिखा है। नीचे दिया गया फोटो प्रमाण के रूप में सुरक्षित किया गया है और परीक्षा स्वतः सबमिट कर दी गई है।",
-            autoSubmitted: true,
-            ...(ev.photoDataUrl ? { photoDataUrl: ev.photoDataUrl } : {}),
-          });
-        }
-        return;
-      }
-
-      if (ev.reason === "sound") {
-        const outcome = { action: recorded.action };
-        if (outcome.action === "warn-penalty") {
-          setProofAlert({
-            title: "Warning 1/2: Sound / Voice Detected (-5 Min Penalty)",
-            message: "माइक पर बाहरी आवाज़ / बातचीत रिकॉर्ड हुई है। 5 मिनट की कटौती की गई है। नीचे ऑडियो रिकॉर्डिंग प्रमाण के रूप में उपलब्ध है। अगली बार परीक्षा स्वतः सबमिट हो जाएगी।",
-            autoSubmitted: false,
-            ...(ev.photoDataUrl ? { photoDataUrl: ev.photoDataUrl } : {}),
-            ...(ev.audioDataUrl ? { audioDataUrl: ev.audioDataUrl } : {}),
-          });
-        } else {
-          void finishExam(true, "Second sound/voice interruption detected on microphone.", {
-            title: "Exam Auto-Submitted (2nd Sound Interruption)",
-            message: "दूसरी बार माइक पर आवाज़ रिकॉर्ड हुई है। प्रमाण के रूप में ऑडियो रिकॉर्डिंग सुरक्षित की गई है और परीक्षा स्वतः सबमिट हो गई है।",
-            autoSubmitted: true,
-            ...(ev.photoDataUrl ? { photoDataUrl: ev.photoDataUrl } : {}),
-            ...(ev.audioDataUrl ? { audioDataUrl: ev.audioDataUrl } : {}),
-          });
-        }
+      const count = ev.reason === "faces" ? recorded.faceWarnings : recorded.soundWarnings;
+      const label = ev.reason === "faces" ? "Camera" : "Sound";
+      const proof = {
+        ...(ev.photoDataUrl ? { photoDataUrl: ev.photoDataUrl } : {}),
+        ...(ev.audioDataUrl ? { audioDataUrl: ev.audioDataUrl } : {}),
+      };
+      if (recorded.action === "ignore") return;
+      if (recorded.action === "reminder") {
+        setProofAlert({
+          title: `${label} Reminder — Warning ${count}/4`,
+          message: "समस्या अभी भी दिखाई दे रही है। यह केवल याद दिलाने वाला संदेश है; नई warning या समय की कटौती नहीं हुई है। अगली गिनी जाने वाली warning तय अंतराल के बाद होगी।",
+          autoSubmitted: false,
+          ...proof,
+        });
+      } else if (recorded.action === "submit") {
+        void finishExam(true, `Fourth ${label.toLowerCase()} interruption.`, {
+          title: `Final Warning 4/4 — ${label} Auto-Submit`,
+          message: "चौथी warning पर परीक्षा स्वतः सबमिट हो रही है। फोटो/ऑडियो समीक्षा के लिए सुरक्षित हैं; ये पहचान या नकल का निर्णायक प्रमाण नहीं हैं।",
+          autoSubmitted: true,
+          ...proof,
+        });
+      } else {
+        setProofAlert({
+          title: `${label} Warning ${count}/4${recorded.penaltySeconds ? " (-3 Min Penalty)" : " (No Penalty)"}`,
+          message: `${recorded.penaltySeconds ? "समय में से 3 मिनट काटे गए हैं (परीक्षा के पहले 8 मिनट सुरक्षित हैं)।" : "पहली warning पर कोई समय penalty नहीं है।"} अगली warning ${count === 1 ? "5" : count === 2 ? "3" : "2"} मिनट के बाद, समस्या फिर दिखने पर आएगी। चौथी warning पर auto-submit होगा।`,
+          autoSubmitted: false,
+          ...proof,
+        });
       }
     },
     [finishExam, signalFn, step, token, uploadEvidenceFn],
@@ -431,7 +422,8 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
                 <p className="font-bold">3. Camera & Microphone Proctoring Rules</p>
                 <ul className="mt-2 list-disc space-y-1 pl-4 opacity-90">
                   <li>Exam ke dauran camera se images automatically capture hongi aur live preview dikhega.</li>
-                  <li>Aapke alawa koi dusra vyakti frame mein aane ya sound aane par: <strong>1st time Warning + 5 minute penalty</strong> (photo/audio proof ke saath) aur <strong>2nd time direct Auto-Submit</strong>.</li>
+                  <li>Aapke alawa koi dusra vyakti frame mein aane ya sound aane par: <strong>1st warning: no penalty</strong>; 2nd warning 5 minutes baad, 3rd warning uske 3 minutes baad, aur <strong>4th warning uske 2 minutes baad: Auto-Submit</strong>. Har counted warning (2–4) par 3 minute time penalty; pehle 8 minute protected hain.</li>
+                  <li>Problem repeat hone par har 15 seconds reminder aa sakta hai; reminders par extra penalty nahi lagegi. Camera aur sound warnings alag gini jayengi.</li>
                   <li>Tab change karne ya camera/mic band karne par exam turant auto-submit ho jayega.</li>
                 </ul>
               </div>
@@ -547,8 +539,8 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
                 </div>
                 <LiveCameraPreview stream={proctor.stream} compact />
                 <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] font-semibold">
-                  <div className="rounded-lg border border-border/70 p-1.5">Face: {faceWarnings}/2</div>
-                  <div className="rounded-lg border border-border/70 p-1.5">Sound: {soundWarnings}/2</div>
+                  <div className="rounded-lg border border-border/70 p-1.5">Face: {faceWarnings}/{EXAM_RULES.maxProctorWarnings}</div>
+                  <div className="rounded-lg border border-border/70 p-1.5">Sound: {soundWarnings}/{EXAM_RULES.maxProctorWarnings}</div>
                   <div className="rounded-lg border border-border/70 p-1.5">Keys: {keyWarnings}/{EXAM_RULES.maxKeyWarnings}</div>
                 </div>
                 <p className="flex items-center gap-1.5 text-[11px] opacity-75">

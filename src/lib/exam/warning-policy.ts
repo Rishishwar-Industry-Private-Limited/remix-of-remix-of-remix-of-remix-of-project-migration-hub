@@ -4,6 +4,7 @@ export const PROCTOR_WARNING_TIMING = {
   gapsSeconds: [300, 180, 120],
   minimumExamSeconds: 480,
   penaltySeconds: 180,
+  finalCount: 4,
 } as const;
 
 export type WarningState = {
@@ -13,7 +14,7 @@ export type WarningState = {
   lastSignalAt: number | null;
 };
 
-export function nextProctorWarning(state: WarningState, now: number, finalCount: 4 | 6) {
+export function nextProctorWarning(state: WarningState, now: number, finalCount = PROCTOR_WARNING_TIMING.finalCount) {
   if (state.lastSignalAt !== null && now - state.lastSignalAt < 15_000) {
     return { action: "ignore", count: state.count, penaltySeconds: 0 } as const;
   }
