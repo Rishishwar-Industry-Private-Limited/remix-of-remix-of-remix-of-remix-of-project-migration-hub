@@ -157,7 +157,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
         void uploadEvidenceFn({
           data: { token, sessionId: sessionIdRef.current, kind: ev.reason, mime: "image/jpeg", base64: ev.photoBase64 },
         }).then((u) => {
-          if (u.ok) evidenceLogRef.current.push({ kind: ev.reason, path: u.path, note: `${ev.reason} snapshot`, at: ev.at });
+          if (u.ok) evidenceLogRef.current.push({ kind: ev.reason === "faces" ? "faces" : "sound", path: u.path, note: `${ev.reason} snapshot`, at: ev.at });
         });
       }
       if (ev.audioBase64 && ev.audioMime) {
@@ -242,6 +242,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
       const t = setTimeout(() => setStep("ready"), 800);
       return () => clearTimeout(t);
     }
+    return undefined;
   }, [step, proctor.ready]);
 
   // Countdown timer during active exam

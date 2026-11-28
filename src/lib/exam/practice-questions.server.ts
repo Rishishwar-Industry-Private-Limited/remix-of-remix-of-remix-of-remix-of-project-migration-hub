@@ -1,4 +1,4 @@
-import { paperBlueprint, type QuestionTopic } from '@/lib/paper-blueprint';
+import { paperBlueprint, type QuestionTopic } from './rules';
 export type Question = { id:number; topic:QuestionTopic; subject:string; text:string; hindi:string; options:string[]; correct:number; source:string; explanation:string };
 // Authored review/practice draft, not a verbatim question bank or an approved official paper.
 export const practiceQuestions:Question[] = [

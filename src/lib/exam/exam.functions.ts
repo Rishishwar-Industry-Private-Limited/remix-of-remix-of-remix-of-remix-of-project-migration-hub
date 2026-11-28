@@ -2,11 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { calculateScore, EXAM_RULES, optionInLanguage, paperBlueprint, type ExamMode, type ExamQuestionItem, type QuestionTopic } from "./rules";
-import { practiceQuestions } from "./practice-questions";
 
 const encoder = new TextEncoder();
 async function signPayload(payload: string) {
-  const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
+  const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  if (!secret) throw new Error("Exam signing is unavailable.");
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const bytes = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(payload)));
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -20,7 +20,7 @@ export async function createExamToken(candidateId: string) {
 
 async function verifyExamToken(token: string) {
   const [scope, id, expires, sig] = token.split(".");
-  if (scope !== "exam" || !id || !expires || !sig || Number(expires) < Date.now()) return null;
+  if (scope !== "exam" || !id || !expires || !sig || (!Number.isFinite(Number(expires)) || Number(expires) < Date.now())) return null;
   if ((await signPayload(`${scope}.${id}.${expires}`)) !== sig) return null;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
@@ -164,6 +164,7 @@ export const loadExamPaper = createServerFn({ method: "POST" })
       explanation: r.rationale,
     }));
 
+    const { practiceQuestions } = await import("./practice-questions.server");
     const fallbackPool: ExamQuestionItem[] = practiceQuestions.map((q) => ({
       id: `std:${q.id}`,
       topic: q.topic,
@@ -233,9 +234,18 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
       const { data: rows } = await supabaseAdmin.from("exam_question_bank").select("id, topic, correct_option").in("id", dbIds);
       for (const r of rows ?? []) dbMap.set(`db:${r.id}`, { topic: r.topic, correct: r.correct_option });
     }
+    const { practiceQuestions } = await import("./practice-questions.server");
     const stdMap = new Map<string, { topic: string; correct: number }>();
     for (const q of practiceQuestions) stdMap.set(`std:${q.id}`, { topic: q.topic, correct: q.correct });
 
+    const questionSet = new Set(data.questionIds);
+    const answerSet = new Set(data.answers.map((a) => a.questionId));
+    if (questionSet.size !== 50 || data.questionIds.length !== 50 || answerSet.size !== data.answers.length ||
+        data.answers.some((a) => !questionSet.has(a.questionId)) || data.primaryLanguage === data.secondaryLanguage ||
+        data.questionIds.some((id) => !dbMap.has(id) && !stdMap.has(id)) ||
+        paperBlueprint.some((bp) => data.questionIds.filter((id) => (dbMap.get(id) ?? stdMap.get(id))?.topic === bp.topic).length !== bp.count)) {
+      return { error: "Question paper or answers are invalid.", result: null };
+    }
     const ansMap = new Map(data.answers.map((a) => [a.questionId, a.selectedOption]));
     const topics = Object.fromEntries(paperBlueprint.map((b) => [b.topic, { topic: b.topic, correct: 0, wrong: 0, unanswered: 0 }])) as Record<string, { topic: string; correct: number; wrong: number; unanswered: number }>;
     let correct = 0;
@@ -279,7 +289,7 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
       .select("id, created_at")
       .single();
 
-    if (error && error.code !== "23505") {
+    if (error) {
       return { error: "Result could not be saved. Please try again.", result: null };
     }
 
