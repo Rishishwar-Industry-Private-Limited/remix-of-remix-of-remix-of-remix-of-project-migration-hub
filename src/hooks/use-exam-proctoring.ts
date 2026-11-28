@@ -33,6 +33,8 @@ export function useExamProctoring(
   const onAutoCaptureRef = useRef(onAutoCapture);
   onAutoCaptureRef.current = onAutoCapture;
   const cooldownRef = useRef(0);
+  const recentAudio = useRef<Blob[]>([]);
+  const recordingMime = useRef<"audio/webm" | "audio/ogg" | "audio/mp4" | null>(null);
 
   const capturePhoto = useCallback((): { base64: string; dataUrl: string } | null => {
     const v = videoRef.current;
@@ -48,6 +50,17 @@ export function useExamProctoring(
 
   const recordAudio = useCallback(
     (media: MediaStream | null, ms = 2500): Promise<{ base64: string; dataUrl: string; mime: "audio/webm" | "audio/ogg" | "audio/mp4" } | null> => {
+      if (recordingMime.current && recentAudio.current.length) {
+        const mime = recordingMime.current;
+        const before = [...recentAudio.current];
+        return new Promise((resolve) => setTimeout(async () => {
+          const blob = new Blob([...before, ...recentAudio.current.slice(-2)], { type: mime });
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          let binary = ""; for (const byte of bytes) binary += String.fromCharCode(byte);
+          const base64 = btoa(binary);
+          resolve({ base64, dataUrl: `data:${mime};base64,${base64}`, mime });
+        }, 700));
+      }
       if (!media || typeof MediaRecorder === "undefined") return Promise.resolve(null);
       const track = media.getAudioTracks()[0];
       if (!track) return Promise.resolve(null);
@@ -61,7 +74,7 @@ export function useExamProctoring(
           const blob = new Blob(chunks, { type: mime });
           const buf = new Uint8Array(await blob.arrayBuffer());
           let bin = "";
-          for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]!);
+          for (let i = 0; i < buf.length; i++) bin += String.fromCharCode((buf[i] ?? 0));
           if (!buf.length) { resolve(null); return; }
           const base64 = btoa(bin);
           resolve({ base64, dataUrl: `data:${mime};base64,${base64}`, mime });
@@ -96,10 +109,13 @@ export function useExamProctoring(
     let pollTimer: ReturnType<typeof setInterval> | undefined;
     let autoCapTimer: ReturnType<typeof setInterval> | undefined;
     let video: HTMLVideoElement | null = null;
+    let recorder: MediaRecorder | null = null;
 
     const release = () => {
       if (pollTimer) clearInterval(pollTimer);
       if (autoCapTimer) clearInterval(autoCapTimer);
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      recordingMime.current = null; recentAudio.current = [];
       media?.getTracks().forEach((t) => t.stop());
       if (audio) void audio.close().catch(() => {});
       detector?.close();
@@ -120,6 +136,12 @@ export function useExamProctoring(
       const analyser = audio.createAnalyser();
       analyser.fftSize = 2048;
       audio.createMediaStreamSource(media).connect(analyser);
+      const mime = (["audio/webm","audio/ogg","audio/mp4"] as const).find((m) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m));
+      if (!mime) throw new Error("Audio evidence recording unavailable");
+      recorder = new MediaRecorder(new MediaStream(media.getAudioTracks()), { mimeType: mime });
+      recordingMime.current = mime;
+      recorder.ondataavailable = (event) => { if (event.data.size) { recentAudio.current.push(event.data); if (recentAudio.current.length > 8) recentAudio.current.splice(1, 1); } };
+      recorder.start(500);
       setMicOk(true);
 
       const { FaceDetector, FilesetResolver } = await import("@mediapipe/tasks-vision");
@@ -154,7 +176,7 @@ export function useExamProctoring(
       let lumaSq = 0;
       const n = pixels.length / 4;
       for (let i = 0; i < pixels.length; i += 4) {
-        const v = (0.2126 * pixels[i]! + 0.7152 * pixels[i + 1]! + 0.0722 * pixels[i + 2]!) / 255;
+        const v = (0.2126 * (pixels[i] ?? 0) + 0.7152 * (pixels[i + 1] ?? 0) + 0.0722 * (pixels[i + 2] ?? 0)) / 255;
         luma += v;
         lumaSq += v * v;
       }

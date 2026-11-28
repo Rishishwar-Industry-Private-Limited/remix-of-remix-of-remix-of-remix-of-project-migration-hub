@@ -1256,3 +1256,10 @@ html[data-dash-style="clay"][data-dash-theme="comfort"] .dash-shell { --clay-lav
   .dash-shell table th { white-space: nowrap; padding: 0.5rem 0.625rem; }
   .dash-shell table td { padding: 0.5rem 0.625rem; }
 }
+
+/* Exam-only theme tokens; controls inherit the website's semantic roles. */
+.exam-theme-dark { --background: oklch(0.15 0 0); --foreground: oklch(0.95 0 0); --card: oklch(0.2 0 0); --card-foreground: oklch(0.95 0 0); --muted: oklch(0.27 0 0); --muted-foreground: oklch(0.8 0 0); --border: oklch(0.35 0 0); }
+.exam-theme-paper { --background: oklch(0.97 0.015 90); --foreground: oklch(0.22 0 0); --card: oklch(0.99 0.01 90); --card-foreground: oklch(0.22 0 0); --muted: oklch(0.92 0.02 90); --muted-foreground: oklch(0.4 0 0); --border: oklch(0.8 0.015 90); }
+.exam-theme-contrast { --background: oklch(0 0 0); --foreground: oklch(0.97 0.17 105); --card: oklch(0 0 0); --card-foreground: oklch(0.97 0.17 105); --muted: oklch(0.2 0 0); --muted-foreground: oklch(1 0 0); --border: oklch(0.9 0.17 105); }
+
+.exam-face-guide { box-shadow: 0 0 0 9999px color-mix(in oklch, var(--foreground) 28%, transparent); }

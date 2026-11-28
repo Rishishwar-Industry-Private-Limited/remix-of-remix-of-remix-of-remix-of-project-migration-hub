@@ -1,3 +1,4 @@
+import { paymentAllowsExam } from "./rules";
 const encoder = new TextEncoder();
 async function signPayload(payload: string) {
   const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
@@ -28,7 +29,7 @@ export async function verifyExamToken(token: string) {
     id: data.id,
     reference: data.ack_number ?? data.registration_id ?? "",
     studentName: data.student_name ?? "Applicant",
-    paymentVerified: data.payment_status === "paid",
+    paymentVerified: paymentAllowsExam(data.payment_status),
     paymentStatus: data.payment_status,
   };
 }

@@ -40,7 +40,7 @@ function ExamPage() {
       setLoading(false);
       if (res.error || !res.state) setError(res.error ?? "Session expired.");
       else setCandidate(res.state);
-    });
+    }).catch(() => { setLoading(false); setError("Exam access could not be checked. Please retry."); });
   }, [token, loadState]);
 
   if (!token) {

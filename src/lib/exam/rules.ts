@@ -1,3 +1,4 @@
+import Papa from "papaparse";
 export const paperBlueprint = [
   { topic: "indian-history", hindi: "भारतीय गौरवशाली इतिहास", english: "Indian heritage & history", count: 7 },
   { topic: "gk", hindi: "सामान्य ज्ञान", english: "General knowledge", count: 7 },
@@ -119,7 +120,7 @@ export function assessCameraFrame({ meanLuma, contrast, faces }: { meanLuma: num
 export function detectsSound(samples: Float32Array) {
   if (!samples.length) return false;
   let sum = 0;
-  for (let i = 0; i < samples.length; i++) sum += samples[i]! * samples[i]!;
+  for (let i = 0; i < samples.length; i++) sum += (samples[i] ?? 0) * (samples[i] ?? 0);
   return Math.sqrt(sum / samples.length) >= 0.025;
 }
 
@@ -190,8 +191,8 @@ export function parseBulkQuestions(raw: string): { items: BulkQuestionDraft[]; e
       subject,
       question_en,
       question_hi,
-      options_en: [options_en[0]!, options_en[1]!, options_en[2]!, options_en[3]!],
-      options_hi: [options_hi[0] || options_en[0]!, options_hi[1] || options_en[1]!, options_hi[2] || options_en[2]!, options_hi[3] || options_en[3]!],
+      options_en: [(options_en[0] ?? ""), (options_en[1] ?? ""), (options_en[2] ?? ""), (options_en[3] ?? "")],
+      options_hi: [options_hi[0] || (options_en[0] ?? ""), options_hi[1] || (options_en[1] ?? ""), options_hi[2] || (options_en[2] ?? ""), options_hi[3] || (options_en[3] ?? "")],
       correct_option,
       source: String(r["source"] ?? "").trim(),
       rationale: String(r["rationale"] ?? r["explanation"] ?? "").trim(),
@@ -209,28 +210,9 @@ export function parseBulkQuestions(raw: string): { items: BulkQuestionDraft[]; e
     }
   }
 
-  // CSV / TSV fallback: header line required
-  const lines = trimmed.split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) return { items: [], errors: ["Provide a header row and at least one question row."] };
-  const sep = lines[0]!.includes("\t") ? "\t" : ",";
-  const splitLine = (line: string) => {
-    const cols: string[] = [];
-    let cur = ""; let inQ = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i]!;
-      if (ch === '"') { inQ = !inQ; continue; }
-      if (ch === sep && !inQ) { cols.push(cur.trim()); cur = ""; continue; }
-      cur += ch;
-    }
-    cols.push(cur.trim());
-    return cols;
-  };
-  const headers = splitLine(lines[0]!).map((h) => h.toLowerCase());
-  for (let i = 1; i < lines.length; i++) {
-    const vals = splitLine(lines[i]!);
-    const obj: Record<string, string> = {};
-    headers.forEach((h, idx) => { obj[h] = vals[idx] ?? ""; });
-    pushRow(obj, i);
-  }
+  const parsed = Papa.parse<Record<string, string>>(trimmed, { header: true, skipEmptyLines: true, transformHeader: (header) => header.trim().toLowerCase() });
+  for (const error of parsed.errors) errors.push(`CSV row ${error.row ?? 0}: ${error.message}`);
+  parsed.data.forEach((row, i) => pushRow(row, i + 1));
   return { items, errors };
 }
+export function paymentAllowsExam(status: string) { return status === "paid"; }

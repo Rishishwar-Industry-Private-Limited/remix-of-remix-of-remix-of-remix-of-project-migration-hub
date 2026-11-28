@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  calculateScore, EXAM_RULES, examKeyAction, keyViolationOutcome,
+  calculateScore, EXAM_RULES, examKeyAction, paymentAllowsExam, keyViolationOutcome,
   paperBlueprint, parseBulkQuestions, penalisedDeadline, proctorViolationOutcome,
 } from "./rules";
 
 describe("exam rules", () => {
+ it("only verified paid applicants can access exams", () => { expect(paymentAllowsExam("paid")).toBe(true); for(const status of ["pending","reference_submitted","rejected"]) expect(paymentAllowsExam(status)).toBe(false); });
+ it("preserves quotes and multiline questions in bulk CSV", () => { const r=parseBulkQuestions('topic,question_en,opt1,opt2,opt3,opt4,correct_option\ngk,"Line 1\nSay ""hello""",A,B,C,D,0'); expect(r.errors).toEqual([]); expect(r.items[0]?.question_en).toBe('Line 1\nSay "hello"'); });
   it("sums the paper blueprint to 50 questions", () => {
     expect(paperBlueprint.reduce((sum, b) => sum + b.count, 0)).toBe(EXAM_RULES.questions);
   });

@@ -34,4 +34,5 @@ use the editor.
 - Migrations 0000–0004 are intentionally commented out; their SQL was re-applied after the schema in 0005. Why: they depend on tables the schema creates.
 
 ## Exam boundaries
-- Keep question answer keys in server-only modules and authorize exam calls against the applicant and payment status; browser guards are not a security boundary.
+- Keep question answer keys and applicant-token helpers server-only; authorize every exam operation against the candidate and payment status because browser guards are not security boundaries.
+- Persist exam papers, deadlines, autosaved answers, atomic warnings, and private evidence separately; recover ended sessions from autosaved answers so refresh or upload timing cannot reset penalties or lose proof. Face counts and microphone levels are signals, not identity verification or proof of cheating.

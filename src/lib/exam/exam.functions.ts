@@ -36,6 +36,8 @@ export const getCandidateExamDashboard = createServerFn({ method: "POST" })
     const candidate = await verifyExamToken(data.token);
     if (!candidate) return { error: "Session expired. Please open your application again.", state: null };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { recoverEndedExams } = await import("./recovery.server");
+    await recoverEndedExams(candidate.id);
     const { data: rows } = await supabaseAdmin
       .from("practice_exam_results")
       .select("id, exam_mode, score, total_questions, correct_answers, wrong_answers, unanswered_questions, penalty_marks, elapsed_seconds, auto_submitted, submission_reason, created_at, topic_stats")
@@ -76,7 +78,8 @@ function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+    const left = copy[i]; const right = copy[j];
+    if (left !== undefined && right !== undefined) { copy[i] = right; copy[j] = left; }
   }
   return copy;
 }
@@ -93,7 +96,7 @@ export type PublicExamQuestion = {
 
 export const loadExamPaper = createServerFn({ method: "POST" })
   .inputValidator((v: unknown) => z.object({ token: z.string().min(10).max(250), mode: z.enum(["mock", "final"]) }).parse(v))
-  .handler(async ({ data }): Promise<{ error: string | null; questions: PublicExamQuestion[]; sessionId?: string; deadline?: string; startedAt?: string; faceWarnings?: number; soundWarnings?: number; keyWarnings?: number }> => {
+  .handler(async ({ data }): Promise<{ error: string | null; questions: PublicExamQuestion[]; sessionId?: string; deadline?: string; startedAt?: string; faceWarnings?: number; soundWarnings?: number; keyWarnings?: number; savedAnswers?: { questionId:string; selectedOption:number }[] }> => {
     setResponseHeader("Cache-Control", "no-store");
     const { verifyExamToken } = await import("./session.server");
     const candidate = await verifyExamToken(data.token);
@@ -123,7 +126,7 @@ export const loadExamPaper = createServerFn({ method: "POST" })
       if (prior.submission_reason || new Date(prior.deadline).getTime() <= Date.now()) {
         return { error: "This exam session has ended. Open My Application to check your result.", questions: [] };
       }
-      return { error: null, questions: prior.questions as PublicExamQuestion[], sessionId: prior.id, deadline: prior.deadline, startedAt: prior.started_at, faceWarnings: prior.face_warnings, soundWarnings: prior.sound_warnings, keyWarnings: prior.key_warnings };
+      return { error: null, questions: prior.questions as PublicExamQuestion[], sessionId: prior.id, deadline: prior.deadline, startedAt: prior.started_at, faceWarnings: prior.face_warnings, soundWarnings: prior.sound_warnings, keyWarnings: prior.key_warnings, savedAnswers: prior.answers as {questionId:string;selectedOption:number}[] };
     }
     const dbPool: ExamQuestionItem[] = (bankRows ?? []).map((r) => ({
       id: `db:${r.id}`,
@@ -145,8 +148,8 @@ export const loadExamPaper = createServerFn({ method: "POST" })
       subject: q.subject,
       text: q.text,
       hindi: q.hindi,
-      options_en: [q.options[0]!, q.options[1]!, q.options[2]!, q.options[3]!],
-      options_hi: [optionInLanguage(q.options[0]!, "hi"), optionInLanguage(q.options[1]!, "hi"), optionInLanguage(q.options[2]!, "hi"), optionInLanguage(q.options[3]!, "hi")],
+      options_en: [(q.options[0] ?? ""), (q.options[1] ?? ""), (q.options[2] ?? ""), (q.options[3] ?? "")],
+      options_hi: [optionInLanguage((q.options[0] ?? ""), "hi"), optionInLanguage((q.options[1] ?? ""), "hi"), optionInLanguage((q.options[2] ?? ""), "hi"), optionInLanguage((q.options[3] ?? ""), "hi")],
       correct: q.correct,
       source: q.source,
       explanation: q.explanation,
@@ -214,7 +217,8 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
     const reason = session.submission_reason || (new Date(session.deadline).getTime() <= Date.now() ? "Exam time completed." : data.submissionReason);
     const forced = Boolean(session.submission_reason) || new Date(session.deadline).getTime() <= Date.now();
     const { data: evidence } = await supabaseAdmin.from("exam_evidence").select("kind,path,note,created_at,mime").eq("session_id", session.id).order("created_at").limit(200);
-    const ansMap = new Map(data.answers.map((a) => [a.questionId, a.selectedOption]));
+    const effectiveAnswers = forced ? session.answers as {questionId:string;selectedOption:number}[] : data.answers;
+    const ansMap = new Map(effectiveAnswers.map((a) => [a.questionId, a.selectedOption]));
     const topics = Object.fromEntries(paperBlueprint.map((b) => [b.topic, { topic: b.topic, correct: 0, wrong: 0, unanswered: 0 }])) as Record<string, { topic: string; correct: number; wrong: number; unanswered: number }>;
     let correct = 0;
     let wrong = 0;
@@ -248,7 +252,7 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
         penalty_marks: scored.penalty,
         score: scored.score,
         topic_stats: topicStats,
-        answers: data.answers,
+        answers: effectiveAnswers,
         proctoring_evidence: evidence ?? [],
         elapsed_seconds: Math.min(7200, Math.max(0, Math.round((Date.now() - new Date(session.started_at).getTime()) / 1000))),
         auto_submitted: forced || data.autoSubmitted,
@@ -320,3 +324,17 @@ export const recordExamSignal = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not record exam warning");
     return signal as { deadline: string; faceWarnings: number; soundWarnings: number; keyWarnings: number; action: string };
   });
+
+export const saveExamProgress = createServerFn({ method: "POST" })
+ .inputValidator((v: unknown) => z.object({ token: z.string().max(250), sessionId: z.string().uuid(), answers: z.array(z.object({questionId:z.string(), selectedOption:z.number().int().min(0).max(3)})).max(50) }).parse(v))
+ .handler(async ({data}) => {
+  const {verifyExamToken}=await import("./session.server"); const candidate=await verifyExamToken(data.token);
+  if (!candidate?.paymentVerified) throw new Error("Exam access denied");
+  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+  const {data: session}=await supabaseAdmin.from("exam_sessions").select("id,answer_key,deadline,submission_reason").eq("id",data.sessionId).eq("candidate_id",candidate.id).maybeSingle();
+  if(!session || session.submission_reason || new Date(session.deadline).getTime()<=Date.now()) return {ok:false};
+  const ids=new Set((session.answer_key as {id:string}[]).map(q=>q.id));
+  if(data.answers.some(a=>!ids.has(a.questionId))) throw new Error("Invalid answers");
+  const {error}=await supabaseAdmin.from("exam_sessions").update({answers:data.answers}).eq("id",session.id).eq("submission_reason","").gt("deadline",new Date().toISOString());
+  return {ok:!error};
+ });

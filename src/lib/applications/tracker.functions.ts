@@ -83,6 +83,8 @@ export const trackApplication = createServerFn({ method: "POST" })
       const eduRef = edu.ack_number ?? edu.registration_id ?? ref; const eduPay = scholarshipPayment(edu.payment_status, edu.registration_fee);
       const { createExamToken } = await import("@/lib/exam/session.server");
       const examToken = await createExamToken(edu.id);
+      const { recoverEndedExams } = await import("@/lib/exam/recovery.server");
+      await recoverEndedExams(edu.id);
       const { data: examRows } = await db
         .from("practice_exam_results")
         .select("id, exam_mode, score, total_questions, correct_answers, wrong_answers, unanswered_questions, penalty_marks, elapsed_seconds, auto_submitted, submission_reason, created_at, topic_stats")

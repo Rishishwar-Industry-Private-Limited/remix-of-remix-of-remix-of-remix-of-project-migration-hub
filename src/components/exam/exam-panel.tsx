@@ -7,11 +7,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useExamProctoring, type ProctorEvent } from "@/hooks/use-exam-proctoring";
 import {
   EXAM_RULES, EXAM_THEMES, examKeyAction, examPhase, keyViolationOutcome, moveHighlight,
-  paperBlueprint, penalisedDeadline, proctorViolationOutcome, remainingSeconds,
+  paperBlueprint, remainingSeconds,
   type ExamMode, type ExamTheme,
 } from "@/lib/exam/rules";
 import {
-  loadExamPaper, submitExamAttempt, uploadProctoringEvidence, recordExamSignal,
+  loadExamPaper, submitExamAttempt, uploadProctoringEvidence, recordExamSignal, saveExamProgress,
   type CandidateExamState, type PublicExamQuestion, type SavedExamSummary,
 } from "@/lib/exam/exam.functions";
 
@@ -27,16 +27,16 @@ type ProofAlert = {
 
 const THEME_CLASSES: Record<ExamTheme, string> = {
   riloyd: "bg-background text-foreground",
-  dark: "bg-zinc-950 text-zinc-100",
-  paper: "bg-[#f8f4ea] text-[#1f1b16]",
-  contrast: "bg-black text-yellow-200",
+  dark: "exam-theme-dark bg-background text-foreground",
+  paper: "exam-theme-paper bg-background text-foreground",
+  contrast: "exam-theme-contrast bg-background text-foreground",
 };
 
 const CARD_CLASSES: Record<ExamTheme, string> = {
   riloyd: "border-border bg-card text-card-foreground",
-  dark: "border-zinc-800 bg-zinc-900 text-zinc-100",
-  paper: "border-[#dfd6c3] bg-[#fffdf8] text-[#1f1b16]",
-  contrast: "border-yellow-400 bg-black text-yellow-200",
+  dark: "border-border bg-card text-card-foreground",
+  paper: "border-border bg-card text-card-foreground",
+  contrast: "border-border bg-card text-card-foreground",
 };
 
 function fmtTime(sec: number) {
@@ -55,12 +55,12 @@ function LiveCameraPreview({ stream, compact = false }: { stream: MediaStream | 
   }, [stream]);
 
   return (
-    <div className={`relative overflow-hidden rounded-xl border border-border bg-black ${compact ? "aspect-video w-full" : "mx-auto aspect-video w-full max-w-md"}`}>
+    <div className={`relative overflow-hidden rounded-xl border border-border bg-foreground ${compact ? "aspect-video w-full" : "mx-auto aspect-video w-full max-w-md"}`}>
       <video ref={ref} muted playsInline autoPlay className="h-full w-full -scale-x-100 object-cover" />
       {/* Face positioning guide frame */}
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <div className="h-[68%] w-[44%] rounded-[50%] border-2 border-dashed border-emerald-400/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.28)]" />
-        <span className="mt-1.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+        <div className="h-[68%] w-[44%] rounded-[50%] border-2 border-dashed border-emerald-400/90 exam-face-guide" />
+        <span className="mt-1.5 rounded-full bg-foreground/75 px-2.5 py-0.5 text-[10px] font-semibold text-background">
           Keep your face centered inside frame · अकेले बैठें
         </span>
       </div>
@@ -69,6 +69,7 @@ function LiveCameraPreview({ stream, compact = false }: { stream: MediaStream | 
 }
 
 export function ExamPanel({ token, mode, candidate }: { token: string; mode: ExamMode; candidate: CandidateExamState }) {
+  const progressFn = useServerFn(saveExamProgress);
   const signalFn = useServerFn(recordExamSignal);
   const loadPaperFn = useServerFn(loadExamPaper);
   const submitFn = useServerFn(submitExamAttempt);
@@ -263,6 +264,12 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
     return undefined;
   }, [step, proctor.ready]);
 
+  useEffect(() => {
+    if(step !== "active" || submittedRef.current) return;
+    const timer=setTimeout(() => { void progressFn({ data: { token,sessionId:sessionIdRef.current,answers:Object.entries(answers).map(([questionId,selectedOption])=>({questionId,selectedOption})) } }).catch(()=>setPaperError("Answers could not sync. Check your connection.")); },250);
+    return () => clearTimeout(timer);
+  }, [answers,step,progressFn,token]);
+
   // Countdown timer during active exam
   useEffect(() => {
     if (step !== "active" || !deadline) return;
@@ -282,8 +289,10 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
     const onVis = () => {
       if (document.hidden) void finishExam(true, "Exam tab hidden or switched.");
     };
+    const onFullscreen = () => { if (!document.fullscreenElement && !submittedRef.current) void finishExam(true, "Fullscreen exited."); };
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
+    document.addEventListener("fullscreenchange", onFullscreen);
+    return () => { document.removeEventListener("visibilitychange", onVis); document.removeEventListener("fullscreenchange", onFullscreen); };
   }, [step, finishExam]);
 
   // 6-key keyboard controls with 3-strike warning system
@@ -341,6 +350,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
     if (!res.sessionId || !res.deadline || !res.startedAt) { setPaperError("Could not start a secure session."); return; }
     sessionIdRef.current = res.sessionId;
     setFaceWarnings(res.faceWarnings ?? 0); setSoundWarnings(res.soundWarnings ?? 0); setKeyWarnings(res.keyWarnings ?? 0);
+    setAnswers(Object.fromEntries((res.savedAnswers ?? []).map(a => [a.questionId,a.selectedOption])));
     setQuestions(res.questions);
     const startTs = Date.now();
     setStartedAt(new Date(res.startedAt).getTime());
@@ -486,7 +496,7 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                   Q {currentIdx + 1} / {questions.length} · {currentQ.subject}
                 </span>
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-black tabular-nums ${phase.grace ? "bg-destructive/15 text-destructive" : "bg-muted"}`}>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-black tabular-nums ${phase.grace ? "bg-destructive/15 text-destructive" : "bg-muted text-muted-foreground"}`}>
                   <Clock className="size-4" />
                   {phase.grace ? "Grace: " : ""}{fmtTime(phase.displaySeconds)}
                 </span>
@@ -601,8 +611,8 @@ export function ExamPanel({ token, mode, candidate }: { token: string; mode: Exa
 
         {/* Warning / Auto-Submit Modal with Photo & Audio Proof */}
         {proofAlert && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-            <div className="w-full max-w-md space-y-4 rounded-2xl border border-destructive bg-card p-6 text-card-foreground shadow-2xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/75 p-4">
+            <div className="max-h-[90dvh] overflow-y-auto w-full max-w-md space-y-4 rounded-2xl border border-destructive bg-card p-6 text-card-foreground shadow-2xl">
               <div className="flex items-center gap-2 text-destructive">
                 {proofAlert.autoSubmitted ? <ShieldAlert className="size-6" /> : <AlertTriangle className="size-6" />}
                 <h3 className="text-lg font-black">{proofAlert.title}</h3>

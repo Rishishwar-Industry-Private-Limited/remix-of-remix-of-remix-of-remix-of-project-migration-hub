@@ -87,7 +87,7 @@ export function ApplicantPortal({ initialReference = "" }: { initialReference?: 
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {(["mock", "final"] as const).map((mode) => {
-              const saved = mode === "mock" ? result.exam!.mockResult : result.exam!.finalResult;
+              const saved = mode === "mock" ? result.exam?.mockResult : result.exam?.finalResult;
               const title = mode === "mock" ? "Mock Exam (1 Attempt)" : "Final Exam (1 Attempt)";
               return (
                 <div key={mode} className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4">
@@ -112,7 +112,7 @@ export function ApplicantPortal({ initialReference = "" }: { initialReference?: 
                   </div>
                   {!saved && (
                     <Button asChild className="w-full rounded-full font-bold">
-                      <Link to="/exam" search={{ token: result.exam!.token, mode }}>Start {mode === "mock" ? "Mock Exam" : "Final Exam"}</Link>
+                      <Link to="/exam" search={{ token: result.exam?.token ?? "", mode }}>Start {mode === "mock" ? "Mock Exam" : "Final Exam"}</Link>
                     </Button>
                   )}
                 </div>

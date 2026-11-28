@@ -225,7 +225,7 @@ export function ExamAdmin() {
             <TableHeader><TableRow><TableHead>Reference</TableHead><TableHead>Exam</TableHead><TableHead>Score</TableHead><TableHead>Status</TableHead><TableHead>Proctoring Proof</TableHead></TableRow></TableHeader>
             <TableBody>
               {attempts.map((a) => {
-                const evs = Array.isArray(a.proctoring_evidence) ? (a.proctoring_evidence as { kind: string; path?: string; note: string }[]) : [];
+                const evs = Array.isArray(a.proctoring_evidence) ? (a.proctoring_evidence as { kind: string; path?: string; note: string; mime?: string }[]) : [];
                 return (
                   <TableRow key={a.id}>
                     <TableCell className="font-mono text-xs">{a.registration_reference ?? a.candidate_id.slice(0, 8)}</TableCell>
@@ -235,7 +235,7 @@ export function ExamAdmin() {
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
                         {evs.filter((e) => e.path).map((e, i) => (
-                          <Button key={i} size="sm" variant="outline" className="h-7 text-xs" onClick={() => void openProof(e.path!, e.kind, e.note)}>
+                          <Button key={i} size="sm" variant="outline" className="h-7 text-xs" onClick={() => void openProof(e.path ?? "", e.mime?.startsWith("audio/") ? "sound" : "photo", e.note)}>
                             {e.kind === "sound" ? <Volume2 className="size-3" /> : <Camera className="size-3" />} {e.kind}
                           </Button>
                         ))}

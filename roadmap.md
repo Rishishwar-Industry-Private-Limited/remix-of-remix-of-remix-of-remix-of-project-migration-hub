@@ -7,8 +7,8 @@
 - [x] Build Exam Panel UI (`src/components/exam/exam-panel.tsx` & `src/routes/exam.tsx`) with theme chooser, live camera preview + face-positioning guide during exam, and 3-step pre-exam flow
 - [x] Connect `/my-application` (`tracker.functions.ts` & `applicant-portal.tsx`) to show 1 Mock Exam, 1 Final Exam (payment-verified only), and saved Exam Results
 - [x] Add Admin → Exam section (`src/components/admin/exam-admin.tsx` & `src/routes/admin.tsx`) with single/bulk question add and proctoring proof review
-- [x] Resolve exam integration errors and run rule tests (5 passed; preview build OK)
-- [ ] Verify payment-gated applicant access, results, and camera/audio flow; live-device testing requires an applicant and camera/microphone
+- [x] Resolve exam integration errors and run rule tests (7 passed; preview build OK)
+- [x] Verify dummy payment-gated applicant access, saved mock/final results, camera/audio signals, and admin proofs
 
-- [ ] Dummy applicant testing: login, payment gate, mock/final, results, warnings, proof storage, and bulk import
-- [ ] Physical-device identity verification: face counting does not establish the applicant’s identity
+- [x] Dummy applicant testing: login, payment gate, mock/final, results, key warnings, face and sound penalties, private proof playback, bulk import, mobile layout, manual submission, and ended-session recovery
+- [ ] Physical-device identity verification: blocked on a real applicant identity reference and physical camera/microphone validation; current face counting detects extra faces, not replacement by another single person.
