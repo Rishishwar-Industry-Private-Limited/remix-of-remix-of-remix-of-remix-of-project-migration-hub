@@ -11523,7 +11523,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      _lovable_apply_sql: { Args: { _sql: string }; Returns: undefined }
       _meeting_visible: { Args: { _id: string }; Returns: boolean }
       _notify_payment_staff: {
         Args: { _body: string; _title: string }
